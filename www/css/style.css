@@ -146,27 +146,27 @@ input[type=checkbox] { accent-color: var(--text); width: 18px; height: 18px; }
 .sk-arcs path { fill: none; stroke-width: 4; stroke-linecap: round; }
 .sk-arcs .t { stroke: var(--line); }
 .sk-arcs .f { stroke: var(--accent); }
-.sk-arcs .f1 { animation: arc-70 .11s ease-out 270ms both; }
-.sk-arcs .f2 { animation: arc-30 .11s ease-out 270ms both; }
+.sk-arcs .f1 { animation: arc-70 .30s ease-out 780ms both; }
+.sk-arcs .f2 { animation: arc-30 .30s ease-out 780ms both; }
 
-/* opening animation (≈520ms): pocket icon > slip lifts > slip becomes a rule > rule sweeps into gauges > skeleton glides in > live UI */
-#intro { position: fixed; inset: 0; z-index: 40; pointer-events: none; transition: opacity .12s linear; }
+/* opening animation (≈1.4s): pocket icon > slip lifts > slip becomes a rule > rule sweeps into gauges > skeleton glides in > live UI */
+#intro { position: fixed; inset: 0; z-index: 40; pointer-events: none; transition: opacity .24s linear; }
 #intro.out { opacity: 0; }
-.intro-bg { position: absolute; inset: 0; background: var(--bg); animation: fade-away .11s linear 270ms both; }
+.intro-bg { position: absolute; inset: 0; background: var(--bg); animation: fade-away .26s linear 780ms both; }
 .stage { position: absolute; left: 50%; top: 42%; width: 260px; height: 260px; margin: -130px 0 0 -130px; }
 .mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
-.pocket { fill: var(--text); animation: fade-away .08s linear 170ms both; }
-.slip { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: slip .27s linear both; }
-.word { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-weight: 500; letter-spacing: .02em; animation: fade-away .06s linear 170ms both; }
-.rule { position: absolute; left: 50%; top: 82px; height: 2px; width: 0; background: var(--accent); animation: rule .21s linear 170ms both; }
+.pocket { fill: var(--text); animation: fade-away .22s linear 480ms both; }
+.slip { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: slip .78s linear both; }
+.word { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-weight: 500; letter-spacing: .02em; animation: fade-away .18s linear 480ms both; }
+.rule { position: absolute; left: 50%; top: 82px; height: 2px; width: 0; background: var(--accent); animation: rule .60s linear 480ms both; }
 .rule i { position: absolute; right: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.skel > .g { animation: glide .11s ease-out calc(270ms + var(--i) * 12ms) both; }
+.skel > .g { animation: glide .28s ease-out calc(780ms + var(--i) * 35ms) both; }
 
-/* the real screen arrives at ~380ms and settles by ~520ms */
-#view.enter > * { animation: fade-up .14s ease-out both; }
-#view.enter > :nth-child(2) { animation-delay: 10ms; }
-#view.enter > :nth-child(3) { animation-delay: 20ms; }
-#view.enter > :nth-child(n+4) { animation-delay: 30ms; }
+/* the real screen arrives at ~1.08s and settles by ~1.4s */
+#view.enter > * { animation: fade-up .32s ease-out both; }
+#view.enter > :nth-child(2) { animation-delay: 30ms; }
+#view.enter > :nth-child(3) { animation-delay: 60ms; }
+#view.enter > :nth-child(n+4) { animation-delay: 90ms; }
 
 @keyframes slip {
   0%, 33.3% { transform: translateY(0); opacity: 1; }
@@ -193,3 +193,98 @@ input[type=checkbox] { accent-color: var(--text); width: 18px; height: 18px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
+```[span_0](start_span)[span_0](end_span)
+
+### `js/app.js`
+
+```js
+import { load, runRecurring } from './store.js';
+import { lockEnabled, showLock, watchVisibility } from './lock.js';
+import { $, toast } from './util.js';
+import { svg, applyTheme } from './ui.js';
+import { home } from './screens/home.js';
+import { activity } from './screens/activity.js';
+import { stats } from './screens/stats.js';
+import { budgets } from './screens/budgets.js';
+import { edit } from './screens/edit.js';
+import { settings } from './screens/settings.js';
+import { wallets, categories, recurring } from './screens/manage.js';
+
+const routes = { home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
+const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, ['budgets', 'pie', 'Budgets'], ['stats', 'bars', 'Stats']];
+
+function renderNav(current) {
+  $('#nav').innerHTML = tabs.map(t => t === null
+    ? `<a class="fab" href="#/edit" aria-label="Add transaction">${svg('plus', 24)}</a>`
+    : `<a href="#/${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1], 22)}<span>${t[2]}</span></a>`).join('');
+}
+
+function render() {
+  const [, name = 'home', arg] = location.hash.split('/');
+  const route = routes[name] ? name : 'home';
+  const view = $('#view');
+  view.onclick = view.oninput = view.onchange = null;
+  $('#nav').hidden = route === 'edit';
+  renderNav(route);
+  routes[route](view, arg);
+  window.scrollTo(0, 0);
+}
+
+async function checkRecurring() {
+  const n = await runRecurring();
+  if (n) {
+    render();
+    toast(`${n} recurring ${n === 1 ? 'entry' : 'entries'} added`);
+  }
+}
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// the opening animation is pure CSS and starts at first paint, so ask it how much is left
+function introRemaining() {
+  try {
+    const a = $('.rule').getAnimations()[0];
+    return a.effect.getComputedTiming().endTime - a.currentTime;
+  } catch {
+    return Math.max(0, 1080 - performance.now());
+  }
+}
+
+function endIntro() {
+  const el = $('#intro');
+  if (!el) return;
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 260);
+}
+
+async function start() {
+  await load();
+  applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+  // let the animation reach the skeleton frame before swapping in the real screen
+  const wait = introRemaining();
+  if (!reduceMotion && wait > 0) await new Promise(r => setTimeout(r, wait));
+
+  if (lockEnabled()) await showLock();
+
+  const view = $('#view');
+  if (!reduceMotion) {
+    view.classList.add('enter');
+    setTimeout(() => view.classList.remove('enter'), 1100);
+  }
+
+  watchVisibility();
+  window.addEventListener('hashchange', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkRecurring();
+  });
+  render();
+  endIntro();
+  checkRecurring();
+}
+
+start().catch(err => {
+  $('#view').innerHTML = `<div class="empty">Something went wrong starting the app.<br><small>${String(err?.message || err)}</small></div>`;
+});
+```[span_1](start_span)[span_1](end_span)
