@@ -138,7 +138,7 @@ input[type=checkbox] { accent-color: var(--text); width: 18px; height: 18px; }
 
 /* loading skeleton: shows at launch until the data is ready */
 .sk { background: linear-gradient(90deg, var(--surface) 0%, var(--line) 50%, var(--surface) 100%); background-size: 220% 100%;
-  border-radius: 6px; animation: shimmer 1.3s linear infinite; }
+  border-radius: 6px; animation: shimmer 1.6s linear infinite; }
 .sk-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
 .sk-row { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .sk-arcs { margin-top: 34px; }
@@ -146,46 +146,46 @@ input[type=checkbox] { accent-color: var(--text); width: 18px; height: 18px; }
 .sk-arcs path { fill: none; stroke-width: 4; stroke-linecap: round; }
 .sk-arcs .t { stroke: var(--line); }
 .sk-arcs .f { stroke: var(--accent); }
-.sk-arcs .f1 { animation: arc-70 .30s ease-out 780ms both; }
-.sk-arcs .f2 { animation: arc-30 .30s ease-out 780ms both; }
+.sk-arcs .f1 { animation: arc-70 .60s cubic-bezier(0.22, 1, 0.36, 1) 1820ms both; }
+.sk-arcs .f2 { animation: arc-30 .60s cubic-bezier(0.22, 1, 0.36, 1) 1820ms both; }
 
-/* opening animation (≈1.4s): pocket icon > slip lifts > slip becomes a rule > rule sweeps into gauges > skeleton glides in > live UI */
-#intro { position: fixed; inset: 0; z-index: 40; pointer-events: none; transition: opacity .24s linear; }
+/* opening animation (≈3.0s, smooth cubic-bezier easing): pocket icon > slip lifts > slip becomes a rule > rule sweeps > skeleton glides in > live UI */
+#intro { position: fixed; inset: 0; z-index: 40; pointer-events: none; transition: opacity .35s ease; }
 #intro.out { opacity: 0; }
-.intro-bg { position: absolute; inset: 0; background: var(--bg); animation: fade-away .26s linear 780ms both; }
+.intro-bg { position: absolute; inset: 0; background: var(--bg); animation: fade-away .52s cubic-bezier(0.4, 0, 0.2, 1) 1500ms both; }
 .stage { position: absolute; left: 50%; top: 42%; width: 260px; height: 260px; margin: -130px 0 0 -130px; }
 .mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
-.pocket { fill: var(--text); animation: fade-away .22s linear 480ms both; }
-.slip { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: slip .78s linear both; }
-.word { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-weight: 500; letter-spacing: .02em; animation: fade-away .18s linear 480ms both; }
-.rule { position: absolute; left: 50%; top: 82px; height: 2px; width: 0; background: var(--accent); animation: rule .60s linear 480ms both; }
+.pocket { fill: var(--text); animation: fade-away .45s cubic-bezier(0.4, 0, 0.2, 1) 880ms both; }
+.slip { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: slip 1.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.word { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-weight: 500; letter-spacing: .02em; animation: fade-away .42s cubic-bezier(0.4, 0, 0.2, 1) 860ms both; }
+.rule { position: absolute; left: 50%; top: 82px; height: 2px; width: 0; background: var(--accent); animation: rule 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1050ms both; }
 .rule i { position: absolute; right: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.skel > .g { animation: glide .28s ease-out calc(780ms + var(--i) * 35ms) both; }
+.skel > .g { animation: glide .45s cubic-bezier(0.22, 1, 0.36, 1) calc(1580ms + var(--i) * 60ms) both; }
 
-/* the real screen arrives at ~1.08s and settles by ~1.4s */
-#view.enter > * { animation: fade-up .32s ease-out both; }
-#view.enter > :nth-child(2) { animation-delay: 30ms; }
-#view.enter > :nth-child(3) { animation-delay: 60ms; }
-#view.enter > :nth-child(n+4) { animation-delay: 90ms; }
+/* the real screen arrives at ~2.55s and settles by ~3.04s */
+#view.enter > * { animation: fade-up .38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+#view.enter > :nth-child(2) { animation-delay: 35ms; }
+#view.enter > :nth-child(3) { animation-delay: 70ms; }
+#view.enter > :nth-child(n+4) { animation-delay: 105ms; }
 
 @keyframes slip {
-  0%, 33.3% { transform: translateY(0); opacity: 1; }
-  63% { transform: translateY(-26px) scale(1, 1); opacity: 1; }
-  85% { transform: translateY(-26px) scale(1.15, .08); opacity: 1; }
+  0%, 28% { transform: translateY(0) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  62% { transform: translateY(-26px) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  86% { transform: translateY(-26px) scale(1.15, .08); opacity: 1; animation-timing-function: ease-out; }
   100% { transform: translateY(-26px) scale(1.15, .08); opacity: 0; }
 }
 @keyframes rule {
-  0% { width: 0; margin-left: 0; transform: translateY(0); opacity: 0; }
-  6% { width: 6px; margin-left: -3px; transform: translateY(0); opacity: 1; }
-  48% { width: 240px; margin-left: -120px; transform: translateY(0); opacity: 1; }
+  0% { width: 0; margin-left: 0; transform: translateY(0); opacity: 0; animation-timing-function: ease-out; }
+  12% { width: 10px; margin-left: -5px; transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  52% { width: 240px; margin-left: -120px; transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
   100% { width: 240px; margin-left: -120px; transform: translateY(-150px); opacity: 0; }
 }
 @keyframes fade-away { to { opacity: 0; } }
-@keyframes glide { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes glide { from { opacity: 0; transform: translateY(-14px); } }
 @keyframes arc-70 { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 70 100; } }
 @keyframes arc-30 { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 30 100; } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
 @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
@@ -193,98 +193,3 @@ input[type=checkbox] { accent-color: var(--text); width: 18px; height: 18px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
-```[span_0](start_span)[span_0](end_span)
-
-### `js/app.js`
-
-```js
-import { load, runRecurring } from './store.js';
-import { lockEnabled, showLock, watchVisibility } from './lock.js';
-import { $, toast } from './util.js';
-import { svg, applyTheme } from './ui.js';
-import { home } from './screens/home.js';
-import { activity } from './screens/activity.js';
-import { stats } from './screens/stats.js';
-import { budgets } from './screens/budgets.js';
-import { edit } from './screens/edit.js';
-import { settings } from './screens/settings.js';
-import { wallets, categories, recurring } from './screens/manage.js';
-
-const routes = { home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
-const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, ['budgets', 'pie', 'Budgets'], ['stats', 'bars', 'Stats']];
-
-function renderNav(current) {
-  $('#nav').innerHTML = tabs.map(t => t === null
-    ? `<a class="fab" href="#/edit" aria-label="Add transaction">${svg('plus', 24)}</a>`
-    : `<a href="#/${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1], 22)}<span>${t[2]}</span></a>`).join('');
-}
-
-function render() {
-  const [, name = 'home', arg] = location.hash.split('/');
-  const route = routes[name] ? name : 'home';
-  const view = $('#view');
-  view.onclick = view.oninput = view.onchange = null;
-  $('#nav').hidden = route === 'edit';
-  renderNav(route);
-  routes[route](view, arg);
-  window.scrollTo(0, 0);
-}
-
-async function checkRecurring() {
-  const n = await runRecurring();
-  if (n) {
-    render();
-    toast(`${n} recurring ${n === 1 ? 'entry' : 'entries'} added`);
-  }
-}
-
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// the opening animation is pure CSS and starts at first paint, so ask it how much is left
-function introRemaining() {
-  try {
-    const a = $('.rule').getAnimations()[0];
-    return a.effect.getComputedTiming().endTime - a.currentTime;
-  } catch {
-    return Math.max(0, 1080 - performance.now());
-  }
-}
-
-function endIntro() {
-  const el = $('#intro');
-  if (!el) return;
-  el.classList.add('out');
-  setTimeout(() => el.remove(), 260);
-}
-
-async function start() {
-  await load();
-  applyTheme();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-
-  // let the animation reach the skeleton frame before swapping in the real screen
-  const wait = introRemaining();
-  if (!reduceMotion && wait > 0) await new Promise(r => setTimeout(r, wait));
-
-  if (lockEnabled()) await showLock();
-
-  const view = $('#view');
-  if (!reduceMotion) {
-    view.classList.add('enter');
-    setTimeout(() => view.classList.remove('enter'), 1100);
-  }
-
-  watchVisibility();
-  window.addEventListener('hashchange', render);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkRecurring();
-  });
-  render();
-  endIntro();
-  checkRecurring();
-}
-
-start().catch(err => {
-  $('#view').innerHTML = `<div class="empty">Something went wrong starting the app.<br><small>${String(err?.message || err)}</small></div>`;
-});
-```[span_1](start_span)[span_1](end_span)
