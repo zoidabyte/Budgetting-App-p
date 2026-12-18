@@ -18,20 +18,20 @@ export function edit(el, id) {
 
   const walletOpts = sel => state.wallets
     .filter(w => !w.archived || w.id === sel)
-    .map(w => `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.icon + ' ' + w.name)}</option>`).join('');
+    .map(w => `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.name)}</option>`).join('');
 
   function draw() {
     const cats = state.categories.filter(c => c.kind === draft.type && (!c.archived || c.id === draft.categoryId));
     const isTransfer = draft.type === 'transfer';
     el.innerHTML = `
       <header class="top"><button class="icon-btn" data-back aria-label="Back">${svg('back')}</button>
-        <h1>${existing ? 'Edit' : 'Add'} transaction</h1><span></span></header>
+        <h1>${existing ? 'Edit' : 'Add'} transaction</h1><span class="icon-btn"></span></header>
       <div class="seg">${['expense', 'income', 'transfer'].map(t =>
         `<button class="${draft.type === t ? 'on' : ''}" data-type="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
       <div class="amount-box"><span>₱</span><input id="amount" inputmode="decimal" placeholder="0.00" value="${esc(draft.amountStr)}"></div>
       ${isTransfer ? '' : `<div class="label">Category</div>
         <div class="cat-grid">${cats.map(c => `<button class="cat ${c.id === draft.categoryId ? 'sel' : ''}" data-cat="${c.id}">
-          ${iconBubble(c.icon, c.color)}<span>${esc(c.name)}</span></button>`).join('')}</div>`}
+          ${iconBubble(c.icon)}<span>${esc(c.name)}</span></button>`).join('')}</div>`}
       <div class="label">${isTransfer ? 'From wallet' : 'Wallet'}</div>
       <select id="wallet" class="field">${walletOpts(draft.walletId)}</select>
       ${isTransfer ? `<div class="label">To wallet</div>

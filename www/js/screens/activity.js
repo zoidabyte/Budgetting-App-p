@@ -27,9 +27,9 @@ export function activity(el) {
       <select id="fw" class="field"><option value="">All wallets</option>
         ${state.wallets.map(w => `<option value="${w.id}" ${f.wallet === w.id ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
       <select id="fc" class="field"><option value="">All categories</option>
-        ${state.categories.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${esc(c.icon + ' ' + c.name)}</option>`).join('')}</select>
+        ${state.categories.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
     </div>
-    <section class="card list" id="list">${listHtml()}</section>`;
+    <section class="list" id="list">${listHtml()}</section>`;
 
   // only the list gets redrawn so the keyboard stays open while typing
   el.oninput = e => {

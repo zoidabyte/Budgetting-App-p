@@ -31,14 +31,14 @@ export async function settings(el) {
   const redraw = () => settings(el);
 
   el.innerHTML = `
-    <header class="top"><button class="icon-btn" data-go="#/home" aria-label="Back">${svg('back')}</button><h1>Settings</h1><span></span></header>
+    <header class="top"><button class="icon-btn" data-go="#/home" aria-label="Back">${svg('back')}</button><h1>Settings</h1><span class="icon-btn"></span></header>
 
-    <div class="sec-head"><h2>Appearance</h2></div>
+    <div class="sec-head"><h2 class="label">Appearance</h2></div>
     <div class="seg">${['dark', 'light', 'system'].map(t =>
       `<button class="${theme === t ? 'on' : ''}" data-theme="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
 
-    <div class="sec-head"><h2>Backup</h2></div>
-    <section class="card list">
+    <div class="sec-head"><h2 class="label">Backup</h2></div>
+    <section class="list">
       <div class="row-item" data-act="json"><div class="grow"><div class="r-title">Export backup (.json)</div>
         <div class="r-sub">${last ? `Last backup ${daysSince(last) === 0 ? 'today' : daysSince(last) + ' days ago'}` : 'Never backed up'}</div></div></div>
       <div class="row-item" data-act="csv"><div class="grow"><div class="r-title">Export for spreadsheet (.csv)</div></div></div>
@@ -46,15 +46,15 @@ export async function settings(el) {
         <div class="r-sub">Asks whether to overwrite or merge</div></div></div>
     </section>
 
-    <div class="sec-head"><h2>Manage</h2></div>
-    <section class="card list">
-      <div class="row-item" data-go="#/wallets"><div class="grow r-title">Wallets</div></div>
-      <div class="row-item" data-go="#/categories"><div class="grow r-title">Categories</div></div>
-      <div class="row-item" data-go="#/recurring"><div class="grow r-title">Recurring payments</div></div>
+    <div class="sec-head"><h2 class="label">Manage</h2></div>
+    <section class="list">
+      <div class="row-item" data-go="#/wallets"><div class="grow r-title">Wallets</div>${svg('right', 18)}</div>
+      <div class="row-item" data-go="#/categories"><div class="grow r-title">Categories</div>${svg('right', 18)}</div>
+      <div class="row-item" data-go="#/recurring"><div class="grow r-title">Recurring payments</div>${svg('right', 18)}</div>
     </section>
 
-    <div class="sec-head"><h2>Security</h2></div>
-    <section class="card list">
+    <div class="sec-head"><h2 class="label">Security</h2></div>
+    <section class="list">
       ${lockEnabled() ? `
         <div class="row-item" data-act="change-pin"><div class="grow r-title">Change PIN</div></div>
         ${bioOk ? `<label class="row-item"><div class="grow r-title">Fingerprint unlock</div>
@@ -64,7 +64,7 @@ export async function settings(el) {
           <div class="r-sub">Locks the app each time you leave it</div></div></div>`}
     </section>
 
-    <section class="card list">
+    <section class="list">
       <div class="row-item" data-act="erase"><div class="grow r-title neg">Erase all data</div></div>
     </section>
     <p class="muted small center">Pocket Budget · everything stays on this phone</p>`;

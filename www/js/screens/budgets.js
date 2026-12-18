@@ -12,13 +12,13 @@ export function budgets(el) {
   const bu = budgetUsage(key);
 
   el.innerHTML = `
-    <header class="top"><div><div class="muted small">${monthLabel(key)}</div><h1>Budgets</h1></div></header>
-    ${bu.limit ? `<section class="card">${gauge(bu.pct, 'Overall budget used', `${peso(bu.used)} of ${peso(bu.limit)}`, true)}</section>` : ''}
-    <section class="card list">
+    <header class="top"><div><div class="label">${monthLabel(key)}</div><h1>Budgets</h1></div></header>
+    ${bu.limit ? `<section class="gauges one">${gauge(bu.pct, 'Overall budget used', `${peso(bu.used)} of ${peso(bu.limit)}`, true)}</section>` : ''}
+    <section class="list">
       ${cats.map(c => {
         const s = spent[c.id] || 0;
         const pct = c.limit ? Math.round((s / c.limit) * 100) : 0;
-        return `<div class="row-item" data-limit="${c.id}">${iconBubble(c.icon, c.color)}
+        return `<div class="row-item" data-limit="${c.id}">${iconBubble(c.icon)}
           <div class="grow"><div class="r-title">${esc(c.name)}</div>
           <div class="r-sub">${c.limit ? `${peso(s)} of ${peso(c.limit)}` : `${peso(s)} spent · tap to set a limit`}</div>
           ${c.limit ? `<div class="bar thin ${barClass(pct)}"><i style="width:${Math.min(pct, 100)}%"></i></div>` : ''}</div>
@@ -26,13 +26,13 @@ export function budgets(el) {
       }).join('')}
     </section>
 
-    <div class="sec-head"><h2>Savings Goals</h2><button class="link" data-goal="">+ New goal</button></div>
-    <section class="card list">
+    <div class="sec-head"><h2 class="label">Savings goals</h2><button class="link" data-goal="">New goal</button></div>
+    <section class="list">
       ${state.goals.length ? state.goals.map(g => {
         const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
         return `<div class="goal"><div class="row-item no-tap"><div class="grow"><div class="r-title">${esc(g.name)}</div>
           <div class="r-sub">${peso(g.saved)} of ${peso(g.target)}</div></div><div class="amt pos">${pct}%</div></div>
-          <div class="bar thin"><i style="width:${pct}%"></i></div>
+          <div class="bar thin good"><i style="width:${pct}%"></i></div>
           <div class="row"><button class="btn small primary" data-add="${g.id}">Add money</button>
           <button class="btn small" data-goal="${g.id}">Edit</button></div></div>`;
       }).join('') : '<div class="empty">No goals yet. Add something you\'re saving for.</div>'}
@@ -40,7 +40,7 @@ export function budgets(el) {
 
   function limitSheet(id) {
     const c = state.categories.find(x => x.id === id);
-    const s = sheet(`<h3>${esc(c.icon + ' ' + c.name)}</h3><div class="label">Monthly limit</div>
+    const s = sheet(`<h3>${esc(c.name)}</h3><div class="label">Monthly limit</div>
       <div class="amount-box"><span>₱</span><input id="v" inputmode="decimal" placeholder="0.00" value="${c.limit ? pesoInput(c.limit) : ''}"></div>
       <p class="sheet-text small">Leave empty to remove the limit.</p>
       <button class="btn primary block" data-ok>Save</button>`);

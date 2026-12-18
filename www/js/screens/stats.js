@@ -1,11 +1,11 @@
 import { byCategory, category } from '../store.js';
 import { peso, today, monthOf, monthLabel, shiftMonth, esc } from '../util.js';
-import { svg, iconBubble } from '../ui.js';
-import { donut } from '../charts.js';
+import { svg } from '../ui.js';
+import { donut, shade } from '../charts.js';
 
 let month = monthOf(today());
 let kind = 'expense';
-const fallback = { name: 'Uncategorized', icon: '❔', color: '#94a3b8' };
+const fallback = { name: 'Uncategorized' };
 
 export function stats(el) {
   const rows = Object.entries(byCategory(month, kind))
@@ -22,14 +22,14 @@ export function stats(el) {
       <b>${monthLabel(month)}</b>
       <button class="icon-btn" data-m="1" aria-label="Next month">${svg('right')}</button>
     </div>
-    <section class="card chart">
-      ${donut(rows.map(r => ({ value: r.v, color: r.c.color })), kind === 'expense' ? 'Spent' : 'Earned', peso(total).replace('.00', ''))}
+    <section class="chart">
+      ${donut(rows.map(r => r.v), kind === 'expense' ? 'Spent' : 'Earned', peso(total).replace('.00', ''))}
     </section>
-    <section class="card list">
-      ${rows.length ? rows.map(({ c, v }) => {
+    <section class="list">
+      ${rows.length ? rows.map(({ c, v }, i) => {
         const pct = Math.round((v / total) * 100);
         const lim = kind === 'expense' && c.limit ? Math.round((v / c.limit) * 100) : null;
-        return `<div class="row-item">${iconBubble(c.icon, c.color)}
+        return `<div class="row-item"><i class="sw" style="opacity:${shade(i)}"></i>
           <div class="grow"><div class="r-title">${esc(c.name)}</div>
           <div class="r-sub">${pct}% of total${lim !== null ? ` · ${lim}% of ${peso(c.limit)} limit` : ''}</div>
           ${lim !== null ? `<div class="bar thin ${lim >= 100 ? 'bad' : lim >= 80 ? 'warn' : ''}"><i style="width:${Math.min(lim, 100)}%"></i></div>` : ''}</div>

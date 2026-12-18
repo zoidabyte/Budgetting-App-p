@@ -1,26 +1,26 @@
 import { state, save, remove, balanceOf, category } from '../store.js';
-import { peso, toCents, pesoInput, sheet, toast, confirmSheet, esc, relDate } from '../util.js';
+import { peso, toCents, pesoInput, sheet, toast, confirmSheet, esc, nextLabel } from '../util.js';
 import { svg, iconBubble, bindPickers, pickerHtml, goClick } from '../ui.js';
 
 const header = title => `<header class="top"><button class="icon-btn" data-go="#/settings" aria-label="Back">${svg('back')}</button>
-  <h1>${title}</h1><span></span></header>`;
+  <h1>${title}</h1><span class="icon-btn"></span></header>`;
 
 export function wallets(el) {
   el.innerHTML = `${header('Wallets')}
-    <section class="card list">${state.wallets.map(w => `
-      <div class="row-item ${w.archived ? 'dim' : ''}" data-id="${w.id}">${iconBubble(w.icon, w.color)}
+    <section class="list">${state.wallets.map(w => `
+      <div class="row-item ${w.archived ? 'dim' : ''}" data-id="${w.id}">${iconBubble(w.icon)}
         <div class="grow"><div class="r-title">${esc(w.name)}${w.archived ? ' (archived)' : ''}</div></div>
         <div class="amt">${peso(balanceOf(w.id))}</div></div>`).join('')}
     </section>
-    <button class="btn primary block" data-id="">+ Add wallet</button>`;
+    <button class="btn primary block" data-id="">Add wallet</button>`;
 
   function form(id) {
     const w = id ? state.wallets.find(x => x.id === id) : null;
-    const sel = { icon: w?.icon || '💵', color: w?.color || '#34d399' };
+    const sel = { icon: w?.icon || 'wallet' };
     const s = sheet(`<h3>${w ? 'Edit wallet' : 'New wallet'}</h3>
       <div class="label">Name</div><input id="n" class="field" value="${esc(w?.name || '')}">
       <div class="label">Starting balance</div><div class="amount-box"><span>₱</span><input id="b" inputmode="decimal" value="${w ? pesoInput(w.start) : ''}" placeholder="0.00"></div>
-      ${pickerHtml(sel)}
+      <div class="label">Icon</div>${pickerHtml(sel)}
       <div class="row spaced">${w ? `<button class="btn" data-arch>${w.archived ? 'Restore' : 'Archive'}</button>` : ''}<button class="btn primary grow" data-ok>Save</button></div>`);
     bindPickers(s.el, sel);
     s.el.addEventListener('click', async e => {
@@ -30,7 +30,7 @@ export function wallets(el) {
       } else if (e.target.closest('[data-ok]')) {
         const name = s.el.querySelector('#n').value.trim();
         if (!name) return toast('Give it a name');
-        await save('wallets', { ...w, name, icon: sel.icon, color: sel.color, start: toCents(s.el.querySelector('#b').value) });
+        await save('wallets', { ...w, name, icon: sel.icon, start: toCents(s.el.querySelector('#b').value) });
         s.close(); wallets(el);
       }
     });
@@ -46,20 +46,20 @@ export function wallets(el) {
 export function categories(el) {
   el.innerHTML = `${header('Categories')}
     ${['expense', 'income'].map(kind => `
-      <div class="sec-head"><h2>${kind === 'expense' ? 'Expenses' : 'Income'}</h2></div>
-      <section class="card list">${state.categories.filter(c => c.kind === kind).map(c => `
-        <div class="row-item ${c.archived ? 'dim' : ''}" data-id="${c.id}">${iconBubble(c.icon, c.color)}
+      <div class="sec-head"><h2 class="label">${kind === 'expense' ? 'Expenses' : 'Income'}</h2></div>
+      <section class="list">${state.categories.filter(c => c.kind === kind).map(c => `
+        <div class="row-item ${c.archived ? 'dim' : ''}" data-id="${c.id}">${iconBubble(c.icon)}
           <div class="grow"><div class="r-title">${esc(c.name)}${c.archived ? ' (archived)' : ''}</div></div></div>`).join('')}
       </section>`).join('')}
-    <button class="btn primary block" data-id="">+ Add category</button>`;
+    <button class="btn primary block" data-id="">Add category</button>`;
 
   function form(id) {
     const c = id ? state.categories.find(x => x.id === id) : null;
-    const sel = { icon: c?.icon || '📦', color: c?.color || '#94a3b8' };
+    const sel = { icon: c?.icon || 'tag' };
     const s = sheet(`<h3>${c ? 'Edit category' : 'New category'}</h3>
       <div class="label">Name</div><input id="n" class="field" value="${esc(c?.name || '')}">
       ${c ? '' : `<div class="label">Type</div><select id="k" class="field"><option value="expense">Expense</option><option value="income">Income</option></select>`}
-      ${pickerHtml(sel)}
+      <div class="label">Icon</div>${pickerHtml(sel)}
       <div class="row spaced">${c ? `<button class="btn" data-arch>${c.archived ? 'Restore' : 'Archive'}</button>` : ''}<button class="btn primary grow" data-ok>Save</button></div>`);
     bindPickers(s.el, sel);
     s.el.addEventListener('click', async e => {
@@ -70,7 +70,7 @@ export function categories(el) {
         const name = s.el.querySelector('#n').value.trim();
         if (!name) return toast('Give it a name');
         await save('categories', {
-          limit: 0, ...c, name, icon: sel.icon, color: sel.color,
+          limit: 0, ...c, name, icon: sel.icon,
           kind: c ? c.kind : s.el.querySelector('#k').value,
         });
         s.close(); categories(el);
@@ -88,14 +88,14 @@ export function categories(el) {
 export function recurring(el) {
   const rules = [...state.recurring].sort((a, b) => a.next.localeCompare(b.next));
   el.innerHTML = `${header('Recurring')}
-    <section class="card list">${rules.length ? rules.map(r => {
+    <section class="list">${rules.length ? rules.map(r => {
       const c = category(r.categoryId);
-      return `<div class="row-item ${r.paused ? 'dim' : ''}" data-id="${r.id}">${iconBubble(c?.icon || '🔁', c?.color || '#94a3b8')}
+      return `<div class="row-item ${r.paused ? 'dim' : ''}" data-id="${r.id}">${iconBubble(c?.icon || 'repeat')}
         <div class="grow"><div class="r-title">${esc(r.note || c?.name || 'Recurring')}</div>
-        <div class="r-sub">${r.freq === 'weekly' ? 'Weekly' : 'Monthly'} · ${r.paused ? 'Paused' : 'Next ' + relDate(r.next)}</div></div>
+        <div class="r-sub">${r.freq === 'weekly' ? 'Weekly' : 'Monthly'} · ${r.paused ? 'Paused' : 'Next ' + nextLabel(r.next)}</div></div>
         <div class="amt ${r.type === 'income' ? 'pos' : ''}">${peso(r.amount)}</div></div>`;
     }).join('') : '<div class="empty">Nothing recurring yet.</div>'}</section>
-    <button class="btn primary block" data-go="#/edit">+ New (choose Repeat when saving)</button>`;
+    <button class="btn primary block" data-go="#/edit">New (choose Repeat when saving)</button>`;
 
   function form(id) {
     const r = state.recurring.find(x => x.id === id);
