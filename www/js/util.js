@@ -49,6 +49,12 @@ export function relDate(str) {
   return parseDate(str).toLocaleString('en-PH', { month: 'short', day: 'numeric' });
 }
 
+// "Next in 6d", "Next today", "Next Jun 15"
+export function nextLabel(str) {
+  const r = relDate(str);
+  return /^(In |Today|Yesterday)/.test(r) ? r[0].toLowerCase() + r.slice(1) : r;
+}
+
 export function daysSince(iso) {
   return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
 }

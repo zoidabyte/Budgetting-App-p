@@ -15,8 +15,8 @@ const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, 
 
 function renderNav(current) {
   $('#nav').innerHTML = tabs.map(t => t === null
-    ? `<a class="fab" href="#/edit" aria-label="Add transaction">${svg('plus', 26)}</a>`
-    : `<a href="#/${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1])}<span>${t[2]}</span></a>`).join('');
+    ? `<a class="fab" href="#/edit" aria-label="Add transaction">${svg('plus', 24)}</a>`
+    : `<a href="#/${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1], 22)}<span>${t[2]}</span></a>`).join('');
 }
 
 function render() {
@@ -39,10 +39,20 @@ async function checkRecurring() {
 }
 
 async function start() {
+  const t0 = performance.now();
   await load();
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   if (lockEnabled()) await showLock();
+
+  // keep the skeleton up for a beat so it doesn't just flash, then fade the real screen in
+  const wait = 100 - (performance.now() - t0);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+
+  const view = $('#view');
+  view.classList.add('enter');
+  setTimeout(() => view.classList.remove('enter'), 450);
+
   watchVisibility();
   window.addEventListener('hashchange', render);
   document.addEventListener('visibilitychange', () => {

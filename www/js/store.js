@@ -1,20 +1,18 @@
 import * as db from './db.js';
 import { uid, today, ymd, monthOf } from './util.js';
+import { normalizeIcon } from './icons.js';
 
 export const state = { wallets: [], categories: [], transactions: [], goals: [], recurring: [], settings: {} };
 
 const defaultSettings = { id: 'settings', theme: 'dark', lock: null, lastBackup: null, nudgeHiddenOn: null, created: null };
 
-const seedWallets = [
-  ['Cash', '💵', '#34d399'], ['GCash', '📱', '#60a5fa'], ['Maya', '💳', '#4ade80'], ['Bank', '🏦', '#a78bfa'],
-];
+const seedWallets = [['Cash', 'banknote'], ['GCash', 'phone'], ['Maya', 'card'], ['Bank', 'bank']];
 
 const seedExpense = [
-  ['Food', '🍔', '#f59e0b'], ['Transport', '🚌', '#fbbf24'], ['Groceries', '🛒', '#34d399'],
-  ['Bills', '🧾', '#60a5fa'], ['Load / Internet', '📶', '#38bdf8'], ['School', '📚', '#a78bfa'],
-  ['Shopping', '🛍️', '#f472b6'], ['Health', '💊', '#f87171'], ['Fun', '🎮', '#fb923c'], ['Other', '📦', '#94a3b8'],
+  ['Food', 'utensils'], ['Transport', 'bus'], ['Groceries', 'cart'], ['Bills', 'receipt'], ['Load / Internet', 'wifi'],
+  ['School', 'book'], ['Shopping', 'bag'], ['Health', 'pill'], ['Fun', 'gamepad'], ['Other', 'package'],
 ];
-const seedIncome = [['Allowance', '💰', '#34d399'], ['Freelance / Projects', '💻', '#38bdf8'], ['Gifts / Other', '🎁', '#f472b6']];
+const seedIncome = [['Allowance', 'wallet'], ['Freelance / Projects', 'laptop'], ['Gifts / Other', 'gift']];
 
 export async function load() {
   await db.init();
@@ -23,16 +21,29 @@ export async function load() {
   state.settings = { ...defaultSettings, ...(data.settings[0] || {}) };
 
   if (!state.wallets.length && !state.categories.length) await seed();
+  await migrateIcons();
   if (!state.settings.created) {
     state.settings.created = new Date().toISOString();
     await saveSettings();
   }
 }
 
+// first build stored emojis as icons, swap them for the line icon keys (also covers imported old backups)
+async function migrateIcons() {
+  for (const w of state.wallets) {
+    const icon = normalizeIcon(w.icon, 'wallet');
+    if (icon !== w.icon) await save('wallets', { ...w, icon });
+  }
+  for (const c of state.categories) {
+    const icon = normalizeIcon(c.icon, 'tag');
+    if (icon !== c.icon) await save('categories', { ...c, icon });
+  }
+}
+
 async function seed() {
-  for (const [name, icon, color] of seedWallets) await save('wallets', { name, icon, color, start: 0 });
-  for (const [name, icon, color] of seedExpense) await save('categories', { name, icon, color, kind: 'expense', limit: 0 });
-  for (const [name, icon, color] of seedIncome) await save('categories', { name, icon, color, kind: 'income', limit: 0 });
+  for (const [name, icon] of seedWallets) await save('wallets', { name, icon, start: 0 });
+  for (const [name, icon] of seedExpense) await save('categories', { name, icon, kind: 'expense', limit: 0 });
+  for (const [name, icon] of seedIncome) await save('categories', { name, icon, kind: 'income', limit: 0 });
 }
 
 export async function eraseAll() {
@@ -151,6 +162,7 @@ export async function importData(data, mode) {
   if (mode === 'overwrite') {
     await db.replaceAll(data, tables);
     for (const t of tables) state[t] = data[t] || [];
+    await migrateIcons();
     if (data.settings && data.settings[0]) {
       state.settings = { ...state.settings, theme: data.settings[0].theme || state.settings.theme };
       await saveSettings();
@@ -163,6 +175,7 @@ export async function importData(data, mode) {
       if (!have.has(row.id)) await save(t, row);
     }
   }
+  await migrateIcons();
 }
 
 export const hasData = () => state.transactions.length > 0;

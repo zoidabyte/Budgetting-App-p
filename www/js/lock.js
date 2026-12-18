@@ -1,6 +1,7 @@
 import { state, saveSettings } from './store.js';
 import { $, sheet } from './util.js';
 import { isNative, plugin } from './native.js';
+import { glyph } from './icons.js';
 
 const enc = new TextEncoder();
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -50,22 +51,24 @@ let showing = null;
 export function showLock() {
   if (showing) return showing;
   showing = new Promise(resolve => {
+    const lock = state.settings.lock;
     const el = document.createElement('div');
     el.className = 'lock';
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, lock.bio ? 'bio' : '', 0, 'del'];
     el.innerHTML = `
       <div class="lock-title">Pocket Budget</div>
       <div class="dots" id="dots"></div>
       <div class="lock-msg" id="msg">Enter your PIN</div>
       <div class="keypad">
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'bio', 0, 'del'].map(k =>
-          `<button data-k="${k}">${k === 'del' ? '⌫' : k === 'bio' ? '☝︎' : k}</button>`).join('')}
+        ${keys.map(k => k === '' ? '<span></span>'
+          : `<button data-k="${k}" aria-label="${k}">${k === 'del' ? glyph('backspace', 22) : k === 'bio' ? glyph('fingerprint', 24) : k}</button>`).join('')}
       </div>
-      <button class="link" id="forgot">Forgot PIN?</button>`;
+      <button class="link muted" id="forgot">Forgot PIN?</button>`;
     document.body.appendChild(el);
 
     let entered = '';
     const draw = () => {
-      $('#dots', el).innerHTML = Array.from({ length: state.settings.lock.len }, (_, i) => `<i class="${i < entered.length ? 'on' : ''}"></i>`).join('');
+      $('#dots', el).innerHTML = Array.from({ length: lock.len }, (_, i) => `<i class="${i < entered.length ? 'on' : ''}"></i>`).join('');
     };
     draw();
 
@@ -101,9 +104,9 @@ export function showLock() {
       if (k === undefined) return;
       if (k === 'bio') return tryBio();
       if (k === 'del') entered = entered.slice(0, -1);
-      else if (entered.length < state.settings.lock.len) entered += k;
+      else if (entered.length < lock.len) entered += k;
       draw();
-      if (k !== 'del' && entered.length === state.settings.lock.len) submit();
+      if (k !== 'del' && entered.length === lock.len) submit();
     };
 
     tryBio();
