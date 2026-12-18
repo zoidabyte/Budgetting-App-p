@@ -1,0 +1,121 @@
+import { state, saveSettings } from './store.js';
+import { $, sheet } from './util.js';
+import { isNative, plugin } from './native.js';
+
+const enc = new TextEncoder();
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const bio = () => (isNative() ? plugin('BiometricAuthNative') : null);
+
+async function hashPin(pin, salt) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return hex(bits);
+}
+
+export const lockEnabled = () => !!state.settings.lock;
+
+export async function setPin(pin) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const old = state.settings.lock;
+  state.settings.lock = { salt, hash: await hashPin(pin, salt), len: pin.length, bio: old ? old.bio : false };
+  await saveSettings();
+}
+
+export async function clearPin() {
+  state.settings.lock = null;
+  await saveSettings();
+}
+
+export async function checkPin(pin) {
+  const l = state.settings.lock;
+  return !!l && (await hashPin(pin, l.salt)) === l.hash;
+}
+
+export async function biometricAvailable() {
+  try { return !!bio() && (await bio().checkBiometry()).isAvailable; } catch { return false; }
+}
+
+export async function setBio(on) {
+  state.settings.lock.bio = on;
+  await saveSettings();
+}
+
+let skip = false;
+// call right before opening a system picker/share sheet so we don't lock when the app comes back
+export const skipNextLock = () => { skip = true; };
+
+let showing = null;
+
+export function showLock() {
+  if (showing) return showing;
+  showing = new Promise(resolve => {
+    const el = document.createElement('div');
+    el.className = 'lock';
+    el.innerHTML = `
+      <div class="lock-title">Pocket Budget</div>
+      <div class="dots" id="dots"></div>
+      <div class="lock-msg" id="msg">Enter your PIN</div>
+      <div class="keypad">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'bio', 0, 'del'].map(k =>
+          `<button data-k="${k}">${k === 'del' ? '⌫' : k === 'bio' ? '☝︎' : k}</button>`).join('')}
+      </div>
+      <button class="link" id="forgot">Forgot PIN?</button>`;
+    document.body.appendChild(el);
+
+    let entered = '';
+    const draw = () => {
+      $('#dots', el).innerHTML = Array.from({ length: state.settings.lock.len }, (_, i) => `<i class="${i < entered.length ? 'on' : ''}"></i>`).join('');
+    };
+    draw();
+
+    const unlock = () => { el.remove(); showing = null; resolve(); };
+
+    async function tryBio() {
+      if (!state.settings.lock?.bio || !bio()) return;
+      skip = true;
+      try {
+        await bio().internalAuthenticate({ reason: 'Unlock Pocket Budget', title: 'Unlock', cancelTitle: 'Use PIN' });
+        unlock();
+      } catch { /* cancelled or failed, they can type the PIN */ }
+    }
+
+    async function submit() {
+      if (await checkPin(entered)) return unlock();
+      entered = '';
+      draw();
+      $('#msg', el).textContent = 'Wrong PIN, try again';
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 400);
+    }
+
+    el.onclick = async e => {
+      if (e.target.id === 'forgot') {
+        const s = sheet(`<h3>Forgot your PIN?</h3>
+          <p class="sheet-text">There's no recovery, everything stays on this phone. To get back in, clear the app's storage in Android Settings > Apps > Pocket Budget. That wipes the data, then you import your latest backup file.</p>
+          <button class="btn block" id="ok">Got it</button>`);
+        s.el.onclick = ev => { if (ev.target.id === 'ok') s.close(); };
+        return;
+      }
+      const k = e.target.closest('[data-k]')?.dataset.k;
+      if (k === undefined) return;
+      if (k === 'bio') return tryBio();
+      if (k === 'del') entered = entered.slice(0, -1);
+      else if (entered.length < state.settings.lock.len) entered += k;
+      draw();
+      if (k !== 'del' && entered.length === state.settings.lock.len) submit();
+    };
+
+    tryBio();
+  });
+  return showing;
+}
+
+// lock again whenever the app goes to the background
+export function watchVisibility() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') return;
+    if (skip) { skip = false; return; }
+    if (lockEnabled()) showLock();
+  });
+}
