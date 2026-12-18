@@ -16,16 +16,34 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- opening animation: pure CSS so it starts the moment the page paints -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-bg"></div>
+    <div class="stage">
+      <svg class="mark" viewBox="0 0 100 100" width="132" height="132">
+        <path class="slip" d="M24 56V38Q24 30 32 30H68Q76 30 76 38V56Z"/>
+        <path class="pocket" d="M16 52Q16 49 19 49H36Q39 49 39 52Q39 55 42 55H58Q61 55 61 52Q61 49 64 49H81Q84 49 84 52V72Q84 82 74 82H26Q16 82 16 72Z"/>
+      </svg>
+      <div class="word">pocket budget</div>
+      <div class="rule"><i></i></div>
+    </div>
+  </div>
+
   <main id="view">
     <div class="skel" aria-hidden="true">
-      <div class="sk" style="width:28%;height:12px"></div>
-      <div class="sk" style="width:62%;height:40px;margin-top:22px"></div>
-      <div class="sk-split"><div class="sk" style="height:34px"></div><div class="sk" style="height:34px"></div></div>
-      <div class="sk-split" style="margin-top:34px"><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div>
-      <div class="sk" style="width:36%;height:12px;margin-top:38px"></div>
-      <div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div>
-      <div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div>
-      <div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div>
+      <div class="g" style="--i:0"><div class="sk" style="width:28%;height:12px"></div></div>
+      <div class="g" style="--i:1"><div class="sk" style="width:62%;height:40px;margin-top:22px"></div></div>
+      <div class="g" style="--i:2"><div class="sk-split"><div class="sk" style="height:34px"></div><div class="sk" style="height:34px"></div></div></div>
+      <div class="g" style="--i:3">
+        <div class="sk-split sk-arcs">
+          <svg viewBox="0 0 100 56"><path class="t" d="M 10 50 A 40 40 0 0 1 90 50" pathLength="100"/><path class="f f1" d="M 10 50 A 40 40 0 0 1 90 50" pathLength="100"/></svg>
+          <svg viewBox="0 0 100 56"><path class="t" d="M 10 50 A 40 40 0 0 1 90 50" pathLength="100"/><path class="f f2" d="M 10 50 A 40 40 0 0 1 90 50" pathLength="100"/></svg>
+        </div>
+      </div>
+      <div class="g" style="--i:4"><div class="sk" style="width:36%;height:12px;margin-top:38px"></div></div>
+      <div class="g" style="--i:5"><div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div></div>
+      <div class="g" style="--i:6"><div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div></div>
+      <div class="g" style="--i:7"><div class="sk-row"><div class="sk" style="width:22px;height:22px"></div><div class="sk" style="flex:1;height:14px"></div><div class="sk" style="width:64px;height:14px"></div></div></div>
     </div>
   </main>
   <nav id="nav" hidden></nav>
