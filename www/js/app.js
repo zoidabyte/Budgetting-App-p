@@ -38,20 +38,41 @@ async function checkRecurring() {
   }
 }
 
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// the opening animation is pure CSS and starts at first paint, so ask it how much is left
+function introRemaining() {
+  try {
+    const a = $('.rule').getAnimations()[0];
+    return a.effect.getComputedTiming().endTime - a.currentTime;
+  } catch {
+    return Math.max(0, 380 - performance.now());
+  }
+}
+
+function endIntro() {
+  const el = $('#intro');
+  if (!el) return;
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 160);
+}
+
 async function start() {
-  const t0 = performance.now();
   await load();
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+  // let the animation reach the skeleton frame before swapping in the real screen
+  const wait = introRemaining();
+  if (!reduceMotion && wait > 0) await new Promise(r => setTimeout(r, wait));
+
   if (lockEnabled()) await showLock();
 
-  // keep the skeleton up for a beat so it doesn't just flash, then fade the real screen in
-  const wait = 100 - (performance.now() - t0);
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-
   const view = $('#view');
-  view.classList.add('enter');
-  setTimeout(() => view.classList.remove('enter'), 450);
+  if (!reduceMotion) {
+    view.classList.add('enter');
+    setTimeout(() => view.classList.remove('enter'), 450);
+  }
 
   watchVisibility();
   window.addEventListener('hashchange', render);
@@ -59,6 +80,7 @@ async function start() {
     if (document.visibilityState === 'visible') checkRecurring();
   });
   render();
+  endIntro();
   checkRecurring();
 }
 
