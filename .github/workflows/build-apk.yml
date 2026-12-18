@@ -77,6 +77,53 @@ jobs:
           </resources>
           EOF
 
+      - name: App icon
+        run: |
+          RES=android/app/src/main/res
+          # pocket with a green slip. light background, plus a one-color layer for Android 13+ themed icons
+          cat > $RES/values/ic_launcher_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#F5F5F2</color>
+          </resources>
+          EOF
+          cat > $RES/drawable/pb_icon_fg.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <group android:pivotX="50" android:pivotY="56" android:scaleX="0.95" android:scaleY="0.95"
+                  android:translateX="4" android:translateY="-2">
+                  <path android:fillColor="#4FA878"
+                      android:pathData="M24,56V38Q24,30 32,30H68Q76,30 76,38V56Z"/>
+                  <path android:fillColor="#1E2221"
+                      android:pathData="M16,52Q16,49 19,49H36Q39,49 39,52Q39,55 42,55H58Q61,55 61,52Q61,49 64,49H81Q84,49 84,52V72Q84,82 74,82H26Q16,82 16,72Z"/>
+              </group>
+          </vector>
+          EOF
+          cat > $RES/drawable/pb_icon_mono.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <group android:pivotX="50" android:pivotY="56" android:scaleX="0.95" android:scaleY="0.95"
+                  android:translateX="4" android:translateY="-2">
+                  <path android:fillColor="#000000" android:fillAlpha="0.55"
+                      android:pathData="M24,56V38Q24,30 32,30H68Q76,30 76,38V56Z"/>
+                  <path android:fillColor="#000000"
+                      android:pathData="M16,52Q16,49 19,49H36Q39,49 39,52Q39,55 42,55H58Q61,55 61,52Q61,49 64,49H81Q84,49 84,52V72Q84,82 74,82H26Q16,82 16,72Z"/>
+              </group>
+          </vector>
+          EOF
+          for NAME in ic_launcher ic_launcher_round; do
+          cat > $RES/mipmap-anydpi-v26/$NAME.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/pb_icon_fg"/>
+              <monochrome android:drawable="@drawable/pb_icon_mono"/>
+          </adaptive-icon>
+          EOF
+          done
+
       - name: Sync web files into Android
         run: npx cap sync android
 
