@@ -46,7 +46,7 @@ function introRemaining() {
     const a = $('.rule').getAnimations()[0];
     return a.effect.getComputedTiming().endTime - a.currentTime;
   } catch {
-    return Math.max(0, 380 - performance.now());
+    return Math.max(0, 1080 - performance.now());
   }
 }
 
@@ -54,7 +54,7 @@ function endIntro() {
   const el = $('#intro');
   if (!el) return;
   el.classList.add('out');
-  setTimeout(() => el.remove(), 160);
+  setTimeout(() => el.remove(), 260);
 }
 
 async function start() {
@@ -71,7 +71,7 @@ async function start() {
   const view = $('#view');
   if (!reduceMotion) {
     view.classList.add('enter');
-    setTimeout(() => view.classList.remove('enter'), 450);
+    setTimeout(() => view.classList.remove('enter'), 1100);
   }
 
   watchVisibility();
