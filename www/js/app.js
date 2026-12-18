@@ -40,21 +40,27 @@ async function checkRecurring() {
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// the opening animation is pure CSS and starts at first paint, so ask it how much is left
+// wait for the full skeleton glide (and a brief shimmer) before swapping in the real screen
 function introRemaining() {
   try {
-    const a = $('.rule').getAnimations()[0];
-    return a.effect.getComputedTiming().endTime - a.currentTime;
-  } catch {
-    return Math.max(0, 1080 - performance.now());
-  }
+    const items = document.querySelectorAll('.skel > .g');
+    const last = items[items.length - 1]?.getAnimations()[0];
+    if (last && Number.isFinite(last.currentTime)) {
+      return (last.effect.getComputedTiming().endTime - last.currentTime) + 100;
+    }
+    const rule = $('.rule')?.getAnimations()[0];
+    if (rule && Number.isFinite(rule.currentTime)) {
+      return (rule.effect.getComputedTiming().endTime - rule.currentTime) + 450;
+    }
+  } catch {}
+  return Math.max(0, 2550 - performance.now());
 }
 
 function endIntro() {
   const el = $('#intro');
   if (!el) return;
   el.classList.add('out');
-  setTimeout(() => el.remove(), 260);
+  setTimeout(() => el.remove(), 370);
 }
 
 async function start() {
@@ -62,7 +68,7 @@ async function start() {
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-  // let the animation reach the skeleton frame before swapping in the real screen
+  // let the animation reach the end of the skeleton frame before swapping in the real screen
   const wait = introRemaining();
   if (!reduceMotion && wait > 0) await new Promise(r => setTimeout(r, wait));
 
@@ -71,7 +77,7 @@ async function start() {
   const view = $('#view');
   if (!reduceMotion) {
     view.classList.add('enter');
-    setTimeout(() => view.classList.remove('enter'), 1100);
+    setTimeout(() => view.classList.remove('enter'), 550);
   }
 
   watchVisibility();
