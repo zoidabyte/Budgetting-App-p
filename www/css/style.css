@@ -64,6 +64,7 @@ h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
 
 .wallets { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; padding: 20px 0 0; }
 
+.credit { margin: 28px 0 0; line-height: 1.7; }
 .nudge { display: flex; gap: 14px; align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin-bottom: 22px; font-size: 13.5px; }
 .nudge span { flex: 1; color: var(--muted); }
 
