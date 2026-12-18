@@ -1,0 +1,6 @@
+{
+  "appId": "app.pocketbudget.local",
+  "appName": "Pocket Budget",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

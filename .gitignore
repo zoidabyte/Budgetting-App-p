@@ -1,0 +1,5 @@
+node_modules/
+android/
+*.log
+.DS_Store
+www/js/capacitor.js
