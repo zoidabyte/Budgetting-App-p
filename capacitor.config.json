@@ -2,5 +2,6 @@
   "appId": "app.pocketbudget.local",
   "appName": "Pocket Budget",
   "webDir": "www",
+  "backgroundColor": "#0c0d0d",
   "server": { "androidScheme": "https" }
 }
