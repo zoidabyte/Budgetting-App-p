@@ -3,6 +3,7 @@ import { daysSince, sheet, toast, confirmSheet } from '../util.js';
 import { svg, goClick, applyTheme } from '../ui.js';
 import { exportJson, exportCsv, pickAndImport } from '../backup.js';
 import { lockEnabled, setPin, clearPin, biometricAvailable, setBio } from '../lock.js';
+import { VERSION } from '../version.js';
 
 function pinSheet(title, onDone) {
   const s = sheet(`<h3>${title}</h3>
@@ -67,7 +68,7 @@ export async function settings(el) {
     <section class="list">
       <div class="row-item" data-act="erase"><div class="grow r-title neg">Erase all data</div></div>
     </section>
-    <p class="muted small center">Pocket Budget · everything stays on this phone</p>`;
+    <p class="muted small center credit">Pocket Budget · version ${VERSION}<br>Developed by @zoidabyte<br>Everything stays on this phone</p>`;
 
   el.onclick = async e => {
     if (goClick(e)) return;
