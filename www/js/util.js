@@ -1,3 +1,5 @@
+import { overlay } from './nav.js';
+
 export const $ = (sel, el = document) => el.querySelector(sel);
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -73,24 +75,34 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-// bottom sheet used for small forms and confirms
-export function sheet(html) {
+// bottom sheet used for small forms and confirms. registers with the back stack so Back closes it first
+export function sheet(html, onClose) {
   const bg = document.createElement('div');
   bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet">${html}</div>`;
   document.body.appendChild(bg);
-  const close = () => bg.remove();
+  let open = true;
+  let release = () => {};
+  const close = () => {
+    if (!open) return;
+    open = false;
+    bg.remove();
+    release();
+    if (onClose) onClose();
+  };
+  release = overlay(close);
   bg.addEventListener('click', e => { if (e.target === bg) close(); });
   return { el: bg.firstChild, close };
 }
 
 export function confirmSheet(text, okLabel = 'Delete') {
   return new Promise(resolve => {
+    // dismissing any other way (backdrop, Back) counts as "no"
     const s = sheet(`<p class="sheet-text">${esc(text)}</p>
-      <div class="row"><button class="btn" data-no>Cancel</button><button class="btn danger" data-yes>${esc(okLabel)}</button></div>`);
+      <div class="row"><button class="btn" data-no>Cancel</button><button class="btn danger" data-yes>${esc(okLabel)}</button></div>`, () => resolve(false));
     s.el.onclick = e => {
-      if (e.target.closest('[data-yes]')) { s.close(); resolve(true); }
-      if (e.target.closest('[data-no]')) { s.close(); resolve(false); }
+      if (e.target.closest('[data-yes]')) { resolve(true); s.close(); }
+      if (e.target.closest('[data-no]')) s.close();
     };
   });
 }

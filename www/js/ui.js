@@ -1,6 +1,7 @@
 import { esc, peso, relDate } from './util.js';
 import { category, wallet, state } from './store.js';
 import { glyph, pickable } from './icons.js';
+import { go, back } from './nav.js';
 
 export { glyph, glyph as svg };
 
@@ -28,10 +29,11 @@ export function txRow(t) {
     <div class="amt ${cls}">${amt}</div></div>`;
 }
 
-// shared click handler: anything with data-go navigates
+// shared click handler: data-go opens a screen, data-back goes up one level (same as the system Back)
 export function goClick(e) {
+  if (e.target.closest('[data-back]')) { back(); return true; }
   const g = e.target.closest('[data-go]');
-  if (g) { location.hash = g.dataset.go; return true; }
+  if (g) { go(g.dataset.go); return true; }
   return false;
 }
 

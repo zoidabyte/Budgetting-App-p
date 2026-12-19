@@ -1,6 +1,7 @@
 import { state, saveSettings } from './store.js';
 import { $, sheet } from './util.js';
 import { isNative, plugin } from './native.js';
+import { setLocked } from './nav.js';
 import { glyph } from './icons.js';
 
 const enc = new TextEncoder();
@@ -65,6 +66,7 @@ export function showLock() {
       </div>
       <button class="link muted" id="forgot">Forgot PIN?</button>`;
     document.body.appendChild(el);
+    setLocked(true);
 
     let entered = '';
     const draw = () => {
@@ -72,7 +74,7 @@ export function showLock() {
     };
     draw();
 
-    const unlock = () => { el.remove(); showing = null; resolve(); };
+    const unlock = () => { el.remove(); showing = null; setLocked(false); resolve(); };
 
     async function tryBio() {
       if (!state.settings.lock?.bio || !bio()) return;

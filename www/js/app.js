@@ -1,6 +1,8 @@
 import { load, runRecurring } from './store.js';
 import { lockEnabled, showLock, watchVisibility } from './lock.js';
 import { $, toast } from './util.js';
+import * as nav from './nav.js';
+import { isNative, plugin } from './native.js';
 import { svg, applyTheme } from './ui.js';
 import { home } from './screens/home.js';
 import { activity } from './screens/activity.js';
@@ -16,11 +18,11 @@ const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, 
 function renderNav(current) {
   $('#nav').innerHTML = tabs.map(t => t === null
     ? `<a class="fab" href="#/edit" aria-label="Add transaction">${svg('plus', 24)}</a>`
-    : `<a href="#/${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1], 22)}<span>${t[2]}</span></a>`).join('');
+    : `<a href="#/${t[0]}" data-tab="${t[0]}" class="${t[0] === current ? 'on' : ''}">${svg(t[1], 22)}<span>${t[2]}</span></a>`).join('');
 }
 
 function render() {
-  const [, name = 'home', arg] = location.hash.split('/');
+  const [, name = 'home', arg] = nav.current().split('/');
   const route = routes[name] ? name : 'home';
   const view = $('#view');
   view.onclick = view.oninput = view.onchange = null;
@@ -81,11 +83,26 @@ async function start() {
   }
 
   watchVisibility();
-  window.addEventListener('hashchange', render);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkRecurring();
+
+  // bottom nav goes through the back stack instead of changing the hash directly
+  $('#nav').addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    e.preventDefault();
+    if (a.dataset.tab) nav.tab(a.dataset.tab); else nav.go(a.getAttribute('href'));
   });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    nav.sync();   // native turns its callback off after a fallback exit, so re-send the state on resume
+    checkRecurring();
+  });
+
+  // tells the Android side whether Back is ours right now (see MainActivity)
+  const androidBack = isNative() ? plugin('PbBack') : null;
+  nav.init(render, on => { if (androidBack) androidBack.setEnabled({ enabled: on }).catch(() => {}); });
   render();
+  nav.sync();
   endIntro();
   checkRecurring();
 }
