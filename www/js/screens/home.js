@@ -17,7 +17,10 @@ export function home(el) {
 
   el.innerHTML = `
     <header class="top">
-      <span class="label">${monthLabel(key)}</span>
+      <div>
+        <div class="label">${monthLabel(key)}</div>
+        <h1>Overview</h1>
+      </div>
       <button class="icon-btn" data-go="#/settings" aria-label="Settings">${svg('gear')}</button>
     </header>
 
@@ -28,8 +31,14 @@ export function home(el) {
       <div class="label">Total balance</div>
       <div class="hero-num">${peso(totalBalance())}</div>
       <div class="split">
-        <div><div class="label">Income</div><div class="mid pos">${peso(income)}</div></div>
-        <div><div class="label">Spent</div><div class="mid">${peso(expense)}</div></div>
+        <div class="split-card">
+          <div class="label"><i class="split-dot in"></i>Income</div>
+          <div class="mid pos">${peso(income)}</div>
+        </div>
+        <div class="split-card">
+          <div class="label"><i class="split-dot out"></i>Spent</div>
+          <div class="mid">${peso(expense)}</div>
+        </div>
       </div>
       <div class="bar"><i style="width:${spentPct}%"></i></div>
       <div class="r-sub">${income ? `${spentPct}% of this month's income spent` : 'No income logged this month'}</div>
@@ -40,26 +49,36 @@ export function home(el) {
       ${gauge(gp.pct, 'Savings goals', gp.target ? `${peso(gp.saved)} of ${peso(gp.target)}` : 'No goals yet')}
     </section>
 
+    <div class="sec-head"><h2 class="label">Wallets</h2><button class="link" data-go="#/wallets">Manage</button></div>
     <section class="wallets">
-      ${state.wallets.filter(w => !w.archived).map(w =>
-        `<div><div class="label">${esc(w.name)}</div><div class="mid">${peso(balanceOf(w.id))}</div></div>`).join('')}
+      ${state.wallets.filter(w => !w.archived).map(w => `
+        <div class="wallet-card" data-go="#/wallets">
+          <div class="label">${esc(w.name)}</div>
+          <div class="mid">${peso(balanceOf(w.id))}</div>
+        </div>`).join('')}
     </section>
 
     <div class="sec-head"><h2 class="label">Recent transactions</h2><button class="link" data-go="#/activity">See all</button></div>
-    <section class="list">
-      ${recent.length ? recent.map(txRow).join('') : '<div class="empty">Nothing yet. Tap + to log your first one.</div>'}
-    </section>
+    ${recent.length
+      ? `<section class="list">${recent.map(txRow).join('')}</section>`
+      : `<div class="empty-card">
+          <span>No transactions logged yet.</span>
+          <button class="btn small primary" data-go="#/edit">Log first transaction</button>
+        </div>`}
 
     <div class="sec-head"><h2 class="label">Recurring payments</h2><button class="link" data-go="#/recurring">See all</button></div>
-    <section class="list">
-      ${rules.length ? rules.map(r => {
-        const c = category(r.categoryId);
-        return `<div class="row-item" data-go="#/recurring">${iconBubble(c?.icon || 'repeat')}
-          <div class="grow"><div class="r-title">${esc(r.note || c?.name || 'Recurring')}</div>
-          <div class="r-sub">${r.freq === 'weekly' ? 'Weekly' : 'Monthly'} · Next ${nextLabel(r.next)}</div></div>
-          <div class="amt ${r.type === 'income' ? 'pos' : ''}">${peso(r.type === 'income' ? r.amount : -r.amount, true)}</div></div>`;
-      }).join('') : '<div class="empty">No recurring payments. Set one up with Repeat when adding a transaction.</div>'}
-    </section>`;
+    ${rules.length
+      ? `<section class="list">${rules.map(r => {
+          const c = category(r.categoryId);
+          return `<div class="row-item" data-go="#/recurring">${iconBubble(c?.icon || 'repeat')}
+            <div class="grow"><div class="r-title">${esc(r.note || c?.name || 'Recurring')}</div>
+            <div class="r-sub">${r.freq === 'weekly' ? 'Weekly' : 'Monthly'} · Next ${nextLabel(r.next)}</div></div>
+            <div class="amt ${r.type === 'income' ? 'pos' : ''}">${peso(r.type === 'income' ? r.amount : -r.amount, true)}</div></div>`;
+        }).join('')}</section>`
+      : `<div class="empty-compact">
+          <span>No recurring payments set up.</span>
+          <button class="link" data-go="#/edit">Add</button>
+        </div>`}`;
 
   el.onclick = async e => {
     if (e.target.closest('[data-hide]')) {
