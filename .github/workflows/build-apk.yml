@@ -44,6 +44,73 @@ jobs:
           fi
           cat "$MANIFEST"
 
+      - name: Back button handling
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          JAVA=android/app/src/main/java/app/pocketbudget/local
+          # opt in to Android's predictive back (the back-to-home animation)
+          if ! grep -q enableOnBackInvokedCallback "$MANIFEST"; then
+            sed -i '0,/<application/s//<application android:enableOnBackInvokedCallback="true"/' "$MANIFEST"
+          fi
+          cat > $JAVA/BackPlugin.java <<'EOF'
+          package app.pocketbudget.local;
+
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "PbBack")
+          public class BackPlugin extends Plugin {
+              @PluginMethod
+              public void setEnabled(PluginCall call) {
+                  final boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+                  getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).setWebBackEnabled(on));
+                  call.resolve();
+              }
+          }
+          EOF
+          cat > $JAVA/MainActivity.java <<'EOF'
+          package app.pocketbudget.local;
+
+          import android.os.Bundle;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private OnBackPressedCallback webBack;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(BackPlugin.class);
+                  super.onCreate(savedInstanceState);
+
+                  // on only while the web side has something to close or a screen to go back to.
+                  // off on Home, so Android handles back itself and plays its own back-to-home animation
+                  webBack = new OnBackPressedCallback(false) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          getBridge().getWebView().evaluateJavascript(
+                              "window.__pbBack ? window.__pbBack() : false",
+                              value -> {
+                                  if (!"true".equals(value)) {
+                                      // the web side had nothing to close, never swallow the press
+                                      setEnabled(false);
+                                      getOnBackPressedDispatcher().onBackPressed();
+                                  }
+                              });
+                      }
+                  };
+                  getOnBackPressedDispatcher().addCallback(this, webBack);
+              }
+
+              void setWebBackEnabled(boolean on) {
+                  if (webBack != null) webBack.setEnabled(on);
+              }
+          }
+          EOF
+          grep -n "enableOnBackInvokedCallback" "$MANIFEST"
+
       - name: Stamp the build number
         run: |
           # build 12 becomes version 1.12, and shows up at the bottom of Settings
