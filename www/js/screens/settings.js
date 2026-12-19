@@ -32,11 +32,11 @@ export async function settings(el) {
   const redraw = () => settings(el);
 
   el.innerHTML = `
-    <header class="top"><button class="icon-btn" data-go="#/home" aria-label="Back">${svg('back')}</button><h1>Settings</h1><span class="icon-btn"></span></header>
+    <header class="top"><button class="icon-btn" data-back aria-label="Back">${svg('back')}</button><h1>Settings</h1><span class="icon-btn"></span></header>
 
     <div class="sec-head"><h2 class="label">Appearance</h2></div>
     <div class="seg">${['dark', 'light', 'system'].map(t =>
-      `<button class="${theme === t ? 'on' : ''}" data-theme="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+      `<button class="${theme === t ? 'on' : ''}" data-pick-theme="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
 
     <div class="sec-head"><h2 class="label">Backup</h2></div>
     <section class="list">
@@ -72,9 +72,9 @@ export async function settings(el) {
 
   el.onclick = async e => {
     if (goClick(e)) return;
-    const t = e.target.closest('[data-theme]');
+    const t = e.target.closest('[data-pick-theme]');
     if (t) {
-      state.settings.theme = t.dataset.theme;
+      state.settings.theme = t.dataset.pickTheme;
       await saveSettings();
       applyTheme();
       return redraw();

@@ -1,10 +1,11 @@
 import { state, save, remove, nextDue } from '../store.js';
 import { peso, toCents, pesoInput, today, parseDate, toast, confirmSheet, esc } from '../util.js';
 import { svg, iconBubble } from '../ui.js';
+import { back } from '../nav.js';
 
 let lastWallet = '';
 
-const goBack = () => (history.length > 1 ? history.back() : (location.hash = '#/home'));
+const goBack = () => back();
 
 export function edit(el, id) {
   const existing = id ? state.transactions.find(t => t.id === id) : null;

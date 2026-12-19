@@ -2,7 +2,7 @@ import { state, save, remove, balanceOf, category } from '../store.js';
 import { peso, toCents, pesoInput, sheet, toast, confirmSheet, esc, nextLabel } from '../util.js';
 import { svg, iconBubble, bindPickers, pickerHtml, goClick } from '../ui.js';
 
-const header = title => `<header class="top"><button class="icon-btn" data-go="#/settings" aria-label="Back">${svg('back')}</button>
+const header = title => `<header class="top"><button class="icon-btn" data-back aria-label="Back">${svg('back')}</button>
   <h1>${title}</h1><span class="icon-btn"></span></header>`;
 
 export function wallets(el) {
