@@ -1,4 +1,4 @@
-import { load, runRecurring, runIncomeSchedule } from './store.js';
+import { load, runRecurring } from './store.js';
 import { lockEnabled, showLock, watchVisibility } from './lock.js';
 import { $, toast } from './util.js';
 import * as nav from './nav.js';
@@ -32,13 +32,13 @@ function render() {
   window.scrollTo(0, 0);
 }
 
-// recurring payments and the weekday income schedule both fill in on open
+// recurring payments fill in on open; daily income waits for you on Home
 async function checkRecurring() {
-  const n = (await runRecurring()) + (await runIncomeSchedule());
-  if (n) {
-    render();
-    toast(`${n} ${n === 1 ? 'entry' : 'entries'} added automatically`);
-  }
+  const n = await runRecurring();
+  if (n) toast(`${n} ${n === 1 ? 'entry' : 'entries'} added automatically`);
+  // redraw Home too, so a new day shows up after the app was left open overnight
+  const name = nav.current().split('/')[1] || 'home';
+  if (n || name === 'home') render();
 }
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,7 +71,6 @@ async function start() {
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-  // let the animation reach the end of the skeleton frame before swapping in the real screen
   const wait = introRemaining();
   if (!reduceMotion && wait > 0) await new Promise(r => setTimeout(r, wait));
 
