@@ -45,7 +45,7 @@ async function openShortcut() {
 }
 
 async function goOnline() {
-  if (await refreshRate() && (nav.current().split('/')[1] || 'home') === 'home') render();
+  if (await refreshRate() && (nav.current().split('/')[1] || 'home') === 'activity') render();
 }
 
 // recurring payments fill in on open; daily income waits for you on Home
