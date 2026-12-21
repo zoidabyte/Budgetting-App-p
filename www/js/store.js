@@ -4,7 +4,7 @@ import { normalizeIcon } from './icons.js';
 
 export const state = { wallets: [], categories: [], transactions: [], goals: [], recurring: [], settings: {} };
 
-const defaultSettings = { id: 'settings', theme: 'dark', lock: null, lastBackup: null, nudgeHiddenOn: null, created: null };
+const defaultSettings = { id: 'settings', theme: 'dark', lock: null, lastBackup: null, nudgeHiddenOn: null, created: null, incomeSchedule: null };
 
 const seedWallets = [['Cash', 'banknote'], ['GCash', 'phone'], ['Maya', 'card'], ['Bank', 'bank']];
 
@@ -50,6 +50,8 @@ export async function eraseAll() {
   const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring'];
   await db.replaceAll({}, tables);
   for (const t of tables) state[t] = [];
+  state.settings.incomeSchedule = null;
+  await saveSettings();
   await seed();
 }
 
@@ -156,6 +158,51 @@ export async function runRecurring() {
   return made;
 }
 
+// weekday income: amounts[0] is Sunday ... amounts[6] is Saturday
+export async function setIncomeSchedule(next) {
+  const prev = state.settings.incomeSchedule;
+  const s = { ...next, last: prev?.last || '' };
+  // turning it on starts from today, days that already passed never get filled in
+  if (s.on && !prev?.on) {
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    s.last = ymd(y);
+  }
+  state.settings.incomeSchedule = s;
+  await saveSettings();
+}
+
+// runs on app open: adds each day's income since the last run, up to today.
+// last only moves forward, so deleting a day's entry doesn't bring it back
+export async function runIncomeSchedule() {
+  const s = state.settings.incomeSchedule;
+  const t = today();
+  if (!s || !s.on || !s.last || s.last >= t) return 0;
+  const w = state.wallets.find(x => x.id === s.walletId && !x.archived) || state.wallets.find(x => !x.archived);
+  const c = category(s.categoryId) || state.categories.find(x => x.kind === 'income' && !x.archived);
+  if (!w || !c) return 0;
+
+  const [y, m, dd] = s.last.split('-').map(Number);
+  const d = new Date(y, m - 1, dd);
+  let made = 0;
+  for (let guard = 0; guard < 400; guard++) {
+    d.setDate(d.getDate() + 1);
+    const day = ymd(d);
+    if (day > t) break;
+    const amount = s.amounts[d.getDay()] || 0;
+    if (amount > 0) {
+      await save('transactions', {
+        type: 'income', amount, date: day, walletId: w.id, categoryId: c.id,
+        note: 'Daily income', created: new Date().toISOString(),
+      });
+      made++;
+    }
+    s.last = day;
+  }
+  await saveSettings();
+  return made;
+}
+
 // used by import and erase. data = parsed backup `data` object
 export async function importData(data, mode) {
   const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring'];
@@ -164,7 +211,11 @@ export async function importData(data, mode) {
     for (const t of tables) state[t] = data[t] || [];
     await migrateIcons();
     if (data.settings && data.settings[0]) {
-      state.settings = { ...state.settings, theme: data.settings[0].theme || state.settings.theme };
+      state.settings = {
+        ...state.settings,
+        theme: data.settings[0].theme || state.settings.theme,
+        incomeSchedule: data.settings[0].incomeSchedule || state.settings.incomeSchedule,
+      };
       await saveSettings();
     }
     return;
