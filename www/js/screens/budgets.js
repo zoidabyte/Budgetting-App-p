@@ -1,4 +1,4 @@
-import { state, save, remove, byCategory, budgetUsage } from '../store.js';
+import { state, save, remove, byCategory, budgetUsage, pace } from '../store.js';
 import { peso, toCents, pesoInput, today, monthOf, monthLabel, sheet, toast, confirmSheet, esc } from '../util.js';
 import { iconBubble } from '../ui.js';
 import { gauge } from '../charts.js';
@@ -18,9 +18,11 @@ export function budgets(el) {
       ${cats.map(c => {
         const s = spent[c.id] || 0;
         const pct = c.limit ? Math.round((s / c.limit) * 100) : 0;
+        const p = c.limit && s < c.limit ? pace(c.id) : 0;
         return `<div class="row-item" data-limit="${c.id}">${iconBubble(c.icon)}
           <div class="grow"><div class="r-title">${esc(c.name)}</div>
           <div class="r-sub">${c.limit ? `${peso(s)} of ${peso(c.limit)}` : `${peso(s)} spent · tap to set a limit`}</div>
+          ${p > c.limit ? `<div class="r-sub neg">On pace for ${peso(p)}</div>` : ''}
           ${c.limit ? `<div class="bar thin ${barClass(pct)}"><i style="width:${Math.min(pct, 100)}%"></i></div>` : ''}</div>
           ${c.limit ? `<div class="amt ${pct >= 100 ? 'neg' : ''}">${pct}%</div>` : ''}</div>`;
       }).join('')}

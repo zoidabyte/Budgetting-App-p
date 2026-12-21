@@ -2,6 +2,7 @@ import { state, totalBalance, balanceOf, monthTotals, budgetUsage, goalProgress,
 import { peso, today, monthOf, monthLabel, nextLabel, daysSince, esc } from '../util.js';
 import { svg, txRow, iconBubble, goClick } from '../ui.js';
 import { gauge } from '../charts.js';
+import { rateCard, rateClick } from '../rate.js';
 import { incomeCard, incomeClick } from './income.js';
 
 export function home(el) {
@@ -31,6 +32,9 @@ export function home(el) {
       <div class="r-sub">${income ? `${spentPct}% of this month's income spent` : 'No income logged this month'}</div>
     </section>
     ${incomeCard()}
+    ${rateCard()}
+    <section class="list"><div class="row-item" data-go="#/dues"><div class="grow r-title">Due dates</div>
+      <div class="r-sub">${state.dues.filter(d => !d.paid).map(d => d.date).sort()[0] || 'None set'}</div></div></section>
     <section class="gauges">
       ${gauge(bu.pct, 'Budget used', bu.limit ? `${peso(bu.used)} of ${peso(bu.limit)}` : 'Set limits in Budgets', true)}
       ${gauge(gp.pct, 'Savings goals', gp.target ? `${peso(gp.saved)} of ${peso(gp.target)}` : 'No goals yet')}
@@ -59,6 +63,7 @@ export function home(el) {
       await saveSettings();
       return home(el);
     }
+    if (rateClick(e, () => home(el))) return;
     goClick(e);
   };
 }

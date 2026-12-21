@@ -3,6 +3,7 @@ import { daysSince, sheet, toast, confirmSheet } from '../util.js';
 import { svg, goClick, applyTheme } from '../ui.js';
 import { exportJson, exportCsv, pickAndImport } from '../backup.js';
 import { lockEnabled, setPin, clearPin, biometricAvailable, setBio } from '../lock.js';
+import { refreshRate } from '../rate.js';
 import { VERSION } from '../version.js';
 
 function pinSheet(title, onDone) {
@@ -39,6 +40,11 @@ export async function settings(el) {
     <div class="seg">${['dark', 'light', 'system'].map(t =>
       `<button class="${theme === t ? 'on' : ''}" data-pick-theme="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
 
+    <div class="sec-head"><h2 class="label">Online</h2></div>
+    <section class="list"><label class="row-item"><div class="grow"><div class="r-title">USD ↔ PHP rate card</div>
+      <div class="r-sub">Downloads a reference rate once a day</div></div>
+      <input type="checkbox" data-act="rate" ${state.settings.rateOn ? 'checked' : ''}></label></section>
+
     <div class="sec-head"><h2 class="label">Backup</h2></div>
     <section class="list">
       <div class="row-item" data-act="json"><div class="grow"><div class="r-title">Export backup (.json)</div>
@@ -67,7 +73,7 @@ export async function settings(el) {
     <section class="list">
       <div class="row-item" data-act="erase"><div class="grow r-title neg">Erase all data</div></div>
     </section>
-    <p class="muted small center credit">Pocket Budget · version ${VERSION}<br>Developed by @zoidabyte<br>Everything stays on this phone</p>`;
+    <p class="muted small center credit">Pocket Budget · version ${VERSION}<br>Developed by @zoidabyte<br>Your data stays on this phone</p>`;
 
   el.onclick = async e => {
     if (goClick(e)) return;
@@ -96,6 +102,11 @@ export async function settings(el) {
   };
 
   el.onchange = async e => {
+    if (e.target.dataset.act === 'rate') {
+      state.settings.rateOn = e.target.checked;
+      await saveSettings();
+      await refreshRate();
+    }
     if (e.target.dataset.act === 'bio') await setBio(e.target.checked);
   };
 }
