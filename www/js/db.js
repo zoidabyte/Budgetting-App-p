@@ -2,7 +2,7 @@
 // (for testing) it falls back to localStorage so you can poke at it in Chrome.
 import { isNative, plugin } from './native.js';
 
-const TABLES = ['wallets', 'categories', 'transactions', 'goals', 'recurring', 'settings'];
+const TABLES = ['wallets', 'categories', 'transactions', 'goals', 'recurring', 'dues', 'settings'];
 const DB = 'pocketbudget';
 const native = isNative();
 const sqlite = () => plugin('CapacitorSQLite');

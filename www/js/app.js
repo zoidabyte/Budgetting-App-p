@@ -12,7 +12,11 @@ import { edit } from './screens/edit.js';
 import { settings } from './screens/settings.js';
 import { wallets, categories, recurring } from './screens/manage.js';
 
-const routes = { home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
+import { dues } from './screens/dues.js';
+import { syncReminders } from './due.js';
+import { refreshRate } from './rate.js';
+
+const routes = { dues, home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
 const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, ['budgets', 'pie', 'Budgets'], ['stats', 'bars', 'Stats']];
 
 function renderNav(current) {
@@ -30,6 +34,18 @@ function render() {
   renderNav(route);
   routes[route](view, arg);
   window.scrollTo(0, 0);
+}
+
+async function openShortcut() {
+  if (!isNative()) return;
+  try {
+    const { route } = await plugin('PbBack').takeShortcut();
+    if (route) nav.go(route);
+  } catch {}
+}
+
+async function goOnline() {
+  if (await refreshRate() && (nav.current().split('/')[1] || 'home') === 'home') render();
 }
 
 // recurring payments fill in on open; daily income waits for you on Home
@@ -96,6 +112,8 @@ async function start() {
     if (document.visibilityState !== 'visible') return;
     nav.sync();   // native turns its callback off after a fallback exit, so re-send the state on resume
     checkRecurring();
+    openShortcut();
+    goOnline();
   });
 
   // tells the Android side whether Back is ours right now (see MainActivity)
@@ -104,7 +122,10 @@ async function start() {
   render();
   nav.sync();
   endIntro();
-  checkRecurring();
+  await checkRecurring();
+  openShortcut();
+  goOnline();
+  syncReminders();
 }
 
 start().catch(err => {

@@ -2,7 +2,7 @@ import * as db from './db.js';
 import { uid, today, ymd, monthOf } from './util.js';
 import { normalizeIcon } from './icons.js';
 
-export const state = { wallets: [], categories: [], transactions: [], goals: [], recurring: [], settings: {} };
+export const state = { wallets: [], categories: [], transactions: [], goals: [], recurring: [], dues: [], settings: {} };
 
 const defaultSettings = { id: 'settings', theme: 'dark', lock: null, lastBackup: null, nudgeHiddenOn: null, created: null, incomeSchedule: null };
 
@@ -47,7 +47,7 @@ async function seed() {
 }
 
 export async function eraseAll() {
-  const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring'];
+  const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring', 'dues'];
   await db.replaceAll({}, tables);
   for (const t of tables) state[t] = [];
   state.settings.incomeSchedule = null;
@@ -123,6 +123,23 @@ export function budgetUsage(key) {
     used += spent[c.id] || 0;
   }
   return { used, limit, pct: limit ? Math.round((used / limit) * 100) : 0 };
+}
+
+// projected month-end spend for one category. recurring bills are added once, not multiplied by pace
+export function pace(categoryId) {
+  const now = today(), key = monthOf(now), day = Number(now.slice(8));
+  if (day < 5) return 0;
+  const [y, m] = key.split('-').map(Number);
+  let daily = 0, fixed = 0;
+  for (const t of state.transactions) {
+    if (t.type !== 'expense' || t.categoryId !== categoryId || monthOf(t.date) !== key || t.date > now) continue;
+    if (t.recurringId) fixed += t.amount; else daily += t.amount;
+  }
+  for (const r of state.recurring) {
+    if (r.paused || r.type !== 'expense' || r.categoryId !== categoryId) continue;
+    for (let d = r.next, i = 0; monthOf(d) <= key && i < 6; d = nextDue(d, r.freq, r.day), i++) if (d > now) fixed += r.amount;
+  }
+  return Math.round((daily / day) * new Date(y, m, 0).getDate()) + fixed;
 }
 
 export function goalProgress() {
@@ -205,7 +222,7 @@ export async function runIncomeSchedule() {
 
 // used by import and erase. data = parsed backup `data` object
 export async function importData(data, mode) {
-  const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring'];
+  const tables = ['wallets', 'categories', 'transactions', 'goals', 'recurring', 'dues'];
   if (mode === 'overwrite') {
     await db.replaceAll(data, tables);
     for (const t of tables) state[t] = data[t] || [];

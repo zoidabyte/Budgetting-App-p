@@ -19,6 +19,7 @@ function buildBackup() {
       transactions: state.transactions,
       goals: state.goals,
       recurring: state.recurring,
+      dues: state.dues,
       settings: [{ id: 'settings', theme, created }],
     },
   };
