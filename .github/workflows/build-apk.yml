@@ -36,8 +36,6 @@ jobs:
       - name: Patch manifest permissions
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
-          # the app is fully offline, it never needs the network
-          sed -i '/android.permission.INTERNET/d' "$MANIFEST"
           # needed for fingerprint unlock
           if ! grep -q USE_BIOMETRIC "$MANIFEST"; then
             sed -i 's#</manifest>#    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n</manifest>#' "$MANIFEST"
@@ -63,6 +61,17 @@ jobs:
           @CapacitorPlugin(name = "PbBack")
           public class BackPlugin extends Plugin {
               @PluginMethod
+              public void takeShortcut(PluginCall call) {
+                  android.content.Intent intent = getActivity().getIntent();
+                  com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+                  if ("app.pocketbudget.local.ADD".equals(intent.getAction())) {
+                      result.put("route", "#/edit");
+                      intent.setAction(android.content.Intent.ACTION_MAIN);
+                  }
+                  call.resolve(result);
+              }
+
+              @PluginMethod
               public void setEnabled(PluginCall call) {
                   final boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));
                   getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).setWebBackEnabled(on));
@@ -79,6 +88,12 @@ jobs:
 
           public class MainActivity extends BridgeActivity {
               private OnBackPressedCallback webBack;
+
+              @Override
+              protected void onNewIntent(android.content.Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+              }
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -110,6 +125,28 @@ jobs:
           }
           EOF
           grep -n "enableOnBackInvokedCallback" "$MANIFEST"
+
+      - name: Quick-add shortcut
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          RES=android/app/src/main/res
+          mkdir -p $RES/xml
+          cat > $RES/values/pb_shortcut.xml <<'EOF'
+          <resources>
+              <string name="pb_add">Add transaction</string>
+          </resources>
+          EOF
+          cat > $RES/xml/shortcuts.xml <<'EOF'
+          <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+              <shortcut android:shortcutId="add" android:enabled="true" android:shortcutShortLabel="@string/pb_add">
+                  <intent android:action="app.pocketbudget.local.ADD"
+                      android:targetPackage="app.pocketbudget.local"
+                      android:targetClass="app.pocketbudget.local.MainActivity" />
+              </shortcut>
+          </shortcuts>
+          EOF
+          sed -i '0,/<intent-filter>/s##<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />\n<intent-filter>#' "$MANIFEST"
+          grep -q android.app.shortcuts "$MANIFEST"
 
       - name: Stamp the build number
         run: |
