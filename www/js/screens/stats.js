@@ -10,21 +10,7 @@ let range = '30d';
 const hidden = new Set();
 
 const SPEND = ['#5b8def', '#e59a4c', '#b07cd8', '#d9678a', '#4bb3c4', '#b5a24a'];
-const EARN = ['#22b57a', '#7cc7a0', '#2f7d63', '#a8d8bd'];
-
-const css = `
-.st-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 10px;text-align:center}
-.st-duo svg{width:100%;max-width:170px}
-.st-duo text{text-anchor:middle;fill:var(--text)}
-.st-duo .s{font-size:8px;fill:var(--muted)}
-.st-duo .v{font-size:11px;font-weight:600}
-.st-net{text-align:center;color:var(--muted);margin-bottom:8px}
-.st-h{font-size:15px;font-weight:600;margin:30px 0 10px}
-.st-sw{width:10px;height:10px;border-radius:3px;flex:none}
-.st-chips{display:flex;gap:6px;margin-bottom:10px}
-.st-chips button{flex:1;padding:7px 0;border-radius:8px;color:var(--muted);font-size:13px}
-.st-chips button.on{background:var(--surface);color:var(--text);font-weight:600}
-.st-off{opacity:.4}`;
+const EARN = ['#3ecf8e', '#7cc7a0', '#2f7d63', '#a8d8bd'];
 
 const sum = a => a.reduce((s, v) => s + v, 0);
 const whole = v => peso(v).replace('.00', '');
@@ -32,7 +18,6 @@ const nameOf = id => esc((category(id) || { name: 'Uncategorized' }).name);
 const catOf = t => String(t.categoryId ?? t.category);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-// same category keeps the same color in the donut, list and graph
 function colorMap() {
   const totals = {};
   for (const t of state.transactions)
@@ -47,36 +32,27 @@ function monthRows(kind, colors) {
     .map(([id, v], i) => ({ id, v, color: kind === 'income' ? EARN[i % EARN.length] : colors[id] || SPEND[i % SPEND.length] }));
 }
 
-function ring(rows, label) {
-  const C = 2 * Math.PI * 42, total = sum(rows.map(r => r.v));
-  let off = 0;
-  const arcs = rows.map(r => {
-    const len = (r.v / total) * C;
-    const arc = `<circle cx="50" cy="50" r="42" fill="none" stroke="${r.color}" stroke-width="5"
-      stroke-dasharray="${Math.max(0, len - (rows.length > 1 ? 1.5 : 0))} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;
-    off += len;
-    return arc;
-  }).join('');
-  return `<svg viewBox="0 0 100 100" role="img" aria-label="${label} ${whole(total)}">
-    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="5"/>${arcs}
-    <text x="50" y="45" class="s">${label}</text><text x="50" y="60" class="v">${whole(total)}</text></svg>`;
-}
-
 function list(title, rows, kind) {
   const total = sum(rows.map(r => r.v));
   const body = rows.map(r => {
+    const share = total ? Math.round((r.v / total) * 100) : 0;
     const limit = kind === 'expense' && category(r.id)?.limit;
     const used = limit ? Math.round((r.v / limit) * 100) : null;
-    return `<div class="row-item static"><i class="st-sw" style="background:${r.color}"></i>
-      <div class="grow"><div class="r-title">${nameOf(r.id)}</div>
-      <div class="r-sub">${Math.round((r.v / total) * 100)}% of total${used !== null ? `, ${used}% of ${whole(limit)} limit` : ''}</div>
-      ${used !== null ? `<div class="bar thin ${used >= 100 ? 'bad' : used >= 80 ? 'warn' : ''}"><i style="width:${Math.min(used, 100)}%"></i></div>` : ''}</div>
-      <div class="amt">${peso(r.v)}</div></div>`;
+    return `<div class="row-item static">
+      <i class="st-tick" style="background:${r.color}"></i>
+      <div class="grow">
+        <div class="r-title">${nameOf(r.id)}</div>
+        ${used !== null ? `<div class="r-sub">${used}% of ${whole(limit)} limit</div>
+        <div class="bar thin ${used >= 100 ? 'bad' : used >= 80 ? 'warn' : ''}"><i style="width:${Math.min(used, 100)}%"></i></div>` : ''}
+      </div>
+      <span class="st-share">${share}%</span>
+      <div class="amt">${peso(r.v)}</div>
+    </div>`;
   }).join('');
-  return `<h2 class="st-h">${title}</h2><section class="list">${body || '<div class="empty">Nothing logged this month.</div>'}</section>`;
+  return `<h2 class="st-h">${title}<span>${rows.length ? whole(total) : ''}</span></h2>
+    <section class="list">${body || '<div class="empty">Nothing logged this month.</div>'}</section>`;
 }
 
-// running total per category over the chosen range
 function categoryTrend(colors) {
   const now = new Date(), byMonth = range === '6m' || range === '1y';
   const n = { '7d': 7, '30d': 30, '6m': 6, '1y': 12 }[range];
@@ -103,18 +79,27 @@ function categoryTrend(colors) {
   const x = i => 6 + (i * 308) / (n - 1), y = v => 140 - (v / max) * 122;
   const label = k => byMonth ? MONTHS[+k.slice(5, 7) - 1] : `${MONTHS[+k.slice(5, 7) - 1]} ${+k.slice(8)}`;
   const chart = shown.length ? `<svg class="trend" viewBox="0 0 320 160" role="img" aria-label="Spending by category">
+    <defs>${shown.map((s, idx) => `<linearGradient id="catGrad${idx}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${colors[s.id]}" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="${colors[s.id]}" stop-opacity="0"/>
+    </linearGradient>`).join('')}</defs>
     <line class="t-grid" x1="6" x2="314" y1="18" y2="18"/><line class="t-grid" x1="6" x2="314" y1="79" y2="79"/>
     <line class="t-axis" x1="6" x2="314" y1="140" y2="140"/>
     <text class="t-lab" x="6" y="12">${whole(max)}</text>
-    ${shown.map(s => `<polyline fill="none" stroke="${colors[s.id]}" stroke-width="2" stroke-linejoin="round" points="${s.points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`).join('')}
+    ${shown.map((s, idx) => {
+      const coords = s.points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+      const area = `${coords.join(' ')} ${x(n - 1).toFixed(1)},140 6,140`;
+      return `<polygon fill="url(#catGrad${idx})" points="${area}"/>
+        <polyline fill="none" stroke="${colors[s.id]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(' ')}"/>`;
+    }).join('')}
     <text class="t-lab" x="6" y="154">${label(keys[0])}</text>
     <text class="t-lab" x="314" y="154" text-anchor="end">${label(keys[n - 1])}</text></svg>` : '';
 
-  return `<h2 class="st-h">Spending by category</h2>
-    <div class="st-chips">${['7d', '30d', '6m', '1y'].map(k => `<button class="${range === k ? 'on' : ''}" data-range="${k}">${k.toUpperCase()}</button>`).join('')}</div>
+  return `<h2 class="st-h">Spending by category<span>Cumulative</span></h2>
+    <div class="st-rail">${['7d', '30d', '6m', '1y'].map(k => `<button class="${range === k ? 'on' : ''}" data-range="${k}">${k.toUpperCase()}</button>`).join('')}</div>
     ${chart || '<div class="empty">No lines to show for this range.</div>'}
     <section class="list">${series.map(s => `<div class="row-item ${hidden.has(s.id) ? 'st-off' : ''}" data-line="${esc(s.id)}">
-      <i class="st-sw" style="background:${colors[s.id]}"></i><div class="grow r-title">${nameOf(s.id)}</div>
+      <i class="st-tick" style="background:${colors[s.id]}"></i><div class="grow r-title">${nameOf(s.id)}</div>
       <div class="amt">${peso(s.total)}</div></div>`).join('')}</section>`;
 }
 
@@ -125,7 +110,6 @@ const switcher = (label, attr) => `
     <button class="icon-btn" data-${attr}="1" aria-label="Next">${svg('right')}</button>
   </div>`;
 
-// income vs spent; the Day view follows the month picked at the top
 function cashFlow() {
   let chart, extra = '';
   if (span === 'day') {
@@ -154,7 +138,7 @@ function cashFlow() {
     if (span === 'month') extra = switcher(year, 'y');
   }
   return `<h2 class="st-h">Income vs spent</h2>
-    <div class="st-chips">${['day', 'month', 'year'].map(k => `<button class="${span === k ? 'on' : ''}" data-span="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="st-rail">${['day', 'month', 'year'].map(k => `<button class="${span === k ? 'on' : ''}" data-span="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     ${extra}
     <div class="legend"><span><i class="in"></i>Income</span><span><i class="out"></i>Spent</span></div>
     <section class="trend-box">${chart || '<div class="empty">Nothing logged for this period.</div>'}</section>`;
@@ -163,13 +147,28 @@ function cashFlow() {
 export function stats(el) {
   const colors = colorMap();
   const out = monthRows('expense', colors), inn = monthRows('income', colors);
-  const net = sum(inn.map(r => r.v)) - sum(out.map(r => r.v));
+  const spent = sum(out.map(r => r.v));
+  const earned = sum(inn.map(r => r.v));
+  const net = earned - spent;
+  const totalVol = earned + spent;
+  const inPct = totalVol ? Math.round((earned / totalVol) * 100) : 0;
+  const outPct = totalVol ? 100 - inPct : 0;
 
-  el.innerHTML = `<style>${css}</style>
+  el.innerHTML = `
     <header class="top"><h1>Stats</h1></header>
     ${switcher(monthLabel(month), 'm')}
-    <section class="st-duo">${ring(out, 'Spent')}${ring(inn, 'Earned')}</section>
-    <div class="st-net">Net <b class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${peso(net, true)}</b></div>
+    <section class="st-hero">
+      <div class="st-hero-label">Monthly net</div>
+      <div class="st-hero-num ${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${peso(net, true)}</div>
+      <div class="st-ratio" aria-label="Earned ${inPct}%, Spent ${outPct}%">
+        ${earned ? `<i class="in" style="width:${inPct}%"></i>` : ''}
+        ${spent ? `<i class="out" style="width:${outPct}%"></i>` : ''}
+      </div>
+      <div class="st-kv">
+        <div><span class="k"><i class="in"></i>Earned</span><span class="v">${peso(earned)}</span></div>
+        <div class="right"><span class="k">Spent<i class="out"></i></span><span class="v">${peso(spent)}</span></div>
+      </div>
+    </section>
     ${list('Expenses', out, 'expense')}
     ${list('Income', inn, 'income')}
     ${categoryTrend(colors)}
