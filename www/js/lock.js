@@ -113,7 +113,8 @@ export function showLock() {
       if (k !== 'del' && entered.length === lock.len) submit();
     };
 
-    tryBio();
+    // small delay so the prompt isn't fired before the window is back in the foreground
+    setTimeout(tryBio, 350);
   });
   return showing;
 }
