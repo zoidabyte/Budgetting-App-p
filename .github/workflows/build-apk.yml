@@ -157,8 +157,30 @@ jobs:
 
       - name: Dark launch screen
         run: |
-          # no white flash before the app opens
-          cat > android/app/src/main/res/values/styles.xml <<'EOF'
+          RES=android/app/src/main/res
+          # the black gap at boot was the window background after the splash ends (Capacitor swaps to
+          # AppTheme.NoActionBar, which had a null background). paint it the app's dark color and show
+          # the pocket mark on the splash so it hands off to the opening animation
+          cat > $RES/values/pb_launch.xml <<'EOF2'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="pb_launch_bg">#0b0d0c</color>
+          </resources>
+          EOF2
+          cat > $RES/drawable/pb_splash_icon.xml <<'EOF2'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <group android:pivotX="50" android:pivotY="56" android:scaleX="0.5" android:scaleY="0.5"
+                  android:translateX="4" android:translateY="1">
+                  <path android:fillColor="#3ECF8E"
+                      android:pathData="M24,56V38Q24,30 32,30H68Q76,30 76,38V56Z"/>
+                  <path android:fillColor="#ECEDEC"
+                      android:pathData="M16,52Q16,49 19,49H36Q39,49 39,52Q39,55 42,55H58Q61,55 61,52Q61,49 64,49H81Q84,49 84,52V72Q84,82 74,82H26Q16,82 16,72Z"/>
+              </group>
+          </vector>
+          EOF2
+          cat > $RES/values/styles.xml <<'EOF2'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
@@ -170,16 +192,19 @@ jobs:
               <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
                   <item name="windowActionBar">false</item>
                   <item name="windowNoTitle">true</item>
-                  <item name="android:background">@null</item>
+                  <item name="android:windowBackground">@color/pb_launch_bg</item>
+                  <item name="android:colorBackground">@color/pb_launch_bg</item>
               </style>
 
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-                  <item name="android:background">#0c0d0d</item>
-                  <item name="windowSplashScreenBackground">#0c0d0d</item>
-                  <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+                  <item name="android:windowBackground">@color/pb_launch_bg</item>
+                  <item name="windowSplashScreenBackground">@color/pb_launch_bg</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/pb_splash_icon</item>
+                  <item name="windowSplashScreenAnimationDuration">0</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
           </resources>
-          EOF
+          EOF2
 
       - name: App icon
         run: |
