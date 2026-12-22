@@ -3,12 +3,13 @@ import { saveSettings } from './store.js';
 import { toast, sheet, esc } from './util.js';
 import { skipNextLock } from './lock.js';
 import { isNative, plugin } from './native.js';
+import { syncReminders } from './due.js';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
 function buildBackup() {
   // PIN stays on the device it was set on, so it's not part of the backup
-  const { theme, created } = state.settings;
+  const { theme, created, incomeSchedule } = state.settings;
   return {
     app: 'pocket-budget',
     version: 1,
@@ -20,7 +21,7 @@ function buildBackup() {
       goals: state.goals,
       recurring: state.recurring,
       dues: state.dues,
-      settings: [{ id: 'settings', theme, created }],
+      settings: [{ id: 'settings', theme, created, incomeSchedule }],
     },
   };
 }
@@ -119,6 +120,7 @@ export function pickAndImport(onDone) {
       s.close();
       if (!b.dataset.mode) return;
       await importData(d, b.dataset.mode);
+      syncReminders();
       toast('Backup imported');
       onDone();
     };

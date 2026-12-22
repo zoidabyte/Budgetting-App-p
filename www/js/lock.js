@@ -83,6 +83,8 @@ export function showLock() {
         await bio().internalAuthenticate({ reason: 'Unlock Pocket Budget', title: 'Unlock', cancelTitle: 'Use PIN' });
         unlock();
       } catch { /* cancelled or failed, they can type the PIN */ }
+      // the prompt may or may not fire a visibility change, so never leave the skip armed
+      setTimeout(() => { skip = false; }, 800);
     }
 
     async function submit() {
