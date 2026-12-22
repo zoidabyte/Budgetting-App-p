@@ -390,3 +390,23 @@ input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
 .bio-btn:active { background: var(--surface); }
 .lock.bio-first .bio-view { display: flex; }
 .lock.bio-first .dots, .lock.bio-first #msg, .lock.bio-first .keypad { display: none; }
+
+/* 3.3: flat refine */
+*, *::before, *::after { box-shadow: none !important; }
+.hero, .split-card, .wallet-card, .gauges, .rate-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.hero-safe { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.hero-safe .r-sub { text-align: right; max-width: 52%; }
+.icon-btn, .list .btn.small { border: 1px solid var(--line-strong); }
+.split { margin-top: 18px; }
+.wallets { display: flex; overflow-x: auto; gap: 10px; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+.wallet-card { flex: 0 0 132px; }
+.rate-card { display: flex; align-items: center; gap: 12px; padding: 16px; margin: 18px 0; }
+.flip { font-size: 12px; font-weight: 600; color: var(--accent); }
+#calbox .sec-head span { display: flex; gap: 20px; }
+#calbox .list { margin-bottom: 18px; }
+.cal button.due { border-bottom: 3px solid var(--warn); } .skel, .skeleton, [class*="skel"] { background-image: none !important; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 38px; height: 38px; flex: none; }
+.brand .pb-body { fill: var(--text); }
+.brand .pb-tab { fill: var(--accent); }
