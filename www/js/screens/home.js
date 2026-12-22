@@ -55,17 +55,20 @@ export function home(el) {
   const head = (title, go, link) => `<div class="sec-head"><h2 class="label">${title}</h2><button class="link" data-go="${go}">${link}</button></div>`;
 
   el.innerHTML = `
-    <header class="top"><div><div class="label">${monthLabel(key)}</div><h1>Overview</h1></div>
+    <header class="top"><div class="brand">
+      <svg viewBox="14 26 72 60" aria-hidden="true"><path class="pb-tab" d="M24,56V38Q24,30 32,30H68Q76,30 76,38V56Z"/><path class="pb-body" d="M16,52Q16,49 19,49H36Q39,49 39,52Q39,55 42,55H58Q61,55 61,52Q61,49 64,49H81Q84,49 84,52V72Q84,82 74,82H26Q16,82 16,72Z"/></svg>
+      <div><div class="label">Pocket Budget</div><h1>Overview</h1></div></div>
       <button class="icon-btn" data-go="#/settings" aria-label="Settings">${svg('gear')}</button></header>
     ${showNudge ? `<div class="nudge"><span>It's been a while since your last backup.</span>
       <button class="link" data-go="#/settings">Back up</button><button class="link muted" data-hide>Dismiss</button></div>` : ''}
     <section class="hero">
-      <div class="label">Safe to spend</div><div class="hero-num ${safe < 0 ? 'neg' : ''}">${peso(safe)}</div>
-      <div class="r-sub">${peso(total)} balance, ${peso(owed)} still to pay this month</div>
+      <div class="label">Total money</div><div class="hero-num">${peso(total)}</div>
+      <div class="hero-safe"><div><div class="label">Safe to spend</div><div class="mid">${peso(safe)}</div></div>
+        <div class="r-sub">${owed ? `${peso(owed)} still to pay this month` : 'Nothing left to pay this month'}</div></div>
     </section>
     ${incomeCard()}
     ${soonHtml()}
-    <div class="split" style="margin-top:4px">
+    <div class="split">
       <div class="split-card"><div class="label"><i class="split-dot in"></i>Income</div><div class="mid pos">${peso(income)}</div></div>
       <div class="split-card"><div class="label"><i class="split-dot out"></i>Spent</div><div class="mid">${peso(expense)}</div></div>
     </div>
