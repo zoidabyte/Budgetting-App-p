@@ -54,10 +54,12 @@ export function showLock() {
   showing = new Promise(resolve => {
     const lock = state.settings.lock;
     const el = document.createElement('div');
-    el.className = 'lock';
+    el.className = lock.bio ? 'lock bio-first' : 'lock';
     const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, lock.bio ? 'bio' : '', 0, 'del'];
     el.innerHTML = `
       <div class="lock-title">Pocket Budget</div>
+      ${lock.bio ? `<div class="bio-view"><button class="bio-btn" data-k="bio" aria-label="Unlock with fingerprint">${glyph('fingerprint', 56)}</button>
+        <div class="lock-msg" id="bmsg">Tap to unlock</div><button class="link" data-k="pin">Use PIN instead</button></div>` : ''}
       <div class="dots" id="dots"></div>
       <div class="lock-msg" id="msg">Enter your PIN</div>
       <div class="keypad">
@@ -80,9 +82,9 @@ export function showLock() {
       if (!state.settings.lock?.bio || !bio()) return;
       skip = true;
       try {
-        await bio().internalAuthenticate({ reason: 'Unlock Pocket Budget', title: 'Unlock', cancelTitle: 'Use PIN' });
+        await bio().internalAuthenticate({ reason: 'Unlock Pocket Budget', androidTitle: 'Pocket Budget', androidSubtitle: 'Touch the sensor', cancelTitle: 'Use PIN' });
         unlock();
-      } catch { /* cancelled or failed, they can type the PIN */ }
+      } catch { $('#bmsg', el).textContent = 'Not recognized. Try again or use your PIN'; }
       // the prompt may or may not fire a visibility change, so never leave the skip armed
       setTimeout(() => { skip = false; }, 800);
     }
@@ -107,14 +109,13 @@ export function showLock() {
       const k = e.target.closest('[data-k]')?.dataset.k;
       if (k === undefined) return;
       if (k === 'bio') return tryBio();
+      if (k === 'pin') return el.classList.remove('bio-first');
       if (k === 'del') entered = entered.slice(0, -1);
       else if (entered.length < lock.len) entered += k;
       draw();
       if (k !== 'del' && entered.length === lock.len) submit();
     };
 
-    // small delay so the prompt isn't fired before the window is back in the foreground
-    setTimeout(tryBio, 350);
   });
   return showing;
 }
