@@ -53,8 +53,10 @@ export function incomeCard() {
       <button class="btn small primary" data-inc="got" data-date="${p.date}">Got it</button>
       <button class="btn small" data-inc="edit" data-date="${p.date}">Edit</button>
       <button class="btn small ghost" data-inc="none" data-date="${p.date}">None</button></div>`).join('');
+  // nothing to confirm, so don't take up room on Home
+  if (!list.length) return '';
   return `<div class="sec-head" style="margin-top:0"><h2 class="label">Daily income</h2></div>
-    <section style="margin-bottom:18px">${rows || `<div class="r-sub">${s?.on ? 'All caught up.' : 'Set your daily income in Activity.'}</div>`}
+    <section style="margin-bottom:18px">${rows}
     ${list.length > 1 ? `<button class="btn block" data-inc="all">Got all ${list.length} (${peso(list.reduce((a, p) => a + p.amount, 0))})</button>` : ''}</section>`;
 }
 

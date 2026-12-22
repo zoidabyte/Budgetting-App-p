@@ -1,6 +1,6 @@
 import { state, save, saveSettings, remove, setIncomeSchedule } from '../store.js';
 import { peso, toCents, pesoInput, today, ymd, monthOf, monthLabel, shiftMonth, parseDate, sheet, toast, confirmSheet, esc } from '../util.js';
-import { syncReminders, monthlySaving } from '../due.js';
+import { syncReminders, monthlySaving, payDue, unpayDue } from '../due.js';
 import { amountOn, answer, pending } from './income.js';
 
 const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -75,7 +75,8 @@ export function calendar(el, refresh) {
         if (!(await confirmSheet(`Delete "${d.name}"?`))) return;
         await remove('dues', d.id);
       } else if (e.target.closest('[data-paid]')) {
-        await save('dues', { ...d, paid: !d.paid });
+        if (!d.paid) { s.close(); return payDue(d, redraw); }
+        await unpayDue(d);
       } else if (e.target.closest('[data-ok]')) {
         const name = v('#n').trim(), amount = toCents(v('#a'));
         if (!name || !v('#d') || amount <= 0) return toast('Needs a name, date and amount');
