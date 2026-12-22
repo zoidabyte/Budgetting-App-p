@@ -50,7 +50,7 @@ export function calendar(el, refresh) {
     <div class="amt">${peso(d.amount)}</div></div>`;
 
   el.innerHTML = `
-    <div class="sec-head"><h2 class="label">Calendar</h2><button class="link" data-new>Add due</button></div>
+    <div class="sec-head"><h2 class="label">Calendar</h2><span><button class="link" data-go="#/recurring">Recurring</button> <button class="link" data-new>Add due</button></span></div>
     <div class="label">Usual income per day (tap to set)</div>
     <div class="week">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button data-dow="${d}">${names[d].slice(0, 3)}<small>${s.amounts[d] ? short(s.amounts[d]) : '0'}</small></button>`).join('')}</div>
     <div class="sec-head"><button class="link" data-shift="-1">Prev</button><h2 class="label">${monthLabel(month)}</h2><button class="link" data-shift="1">Next</button></div>
