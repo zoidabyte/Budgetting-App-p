@@ -150,9 +150,9 @@ jobs:
 
       - name: Stamp the build number
         run: |
-          # build 12 becomes version 1.12, and shows up at the bottom of Settings
-          echo "export const VERSION = '1.${{ github.run_number }}';" > www/js/version.js
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          # build 12 becomes version 3.1 (build 12), and shows up at the bottom of Settings
+          echo "export const VERSION = '3.1 (build ${{ github.run_number }})';" > www/js/version.js
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"3.1.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
 
       - name: Dark launch screen
