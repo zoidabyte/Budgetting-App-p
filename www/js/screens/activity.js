@@ -1,5 +1,5 @@
 import { state, sortedTxns, category, wallet } from '../store.js';
-import { esc, relDate } from '../util.js';
+import { esc } from '../util.js';
 import { rateCard, rateClick } from '../rate.js';
 import { txRow, goClick } from '../ui.js';
 
@@ -21,11 +21,8 @@ function listHtml() {
 }
 
 export function activity(el) {
-  const next = state.dues.filter(d => !d.paid).map(d => d.date).sort()[0];
   el.innerHTML = `
     <header class="top"><h1>Activity</h1></header>
-    <section class="list"><div class="row-item" data-go="#/dues"><div class="grow r-title">Due dates</div>
-      <div class="r-sub">${next ? relDate(next) : 'None set'}</div></div></section>
     ${rateCard()}
     <input id="q" class="field" type="search" placeholder="Search notes, categories, wallets" value="${esc(f.q)}">
     <div class="filters">
