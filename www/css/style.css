@@ -376,3 +376,17 @@ input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
 .cal button { height: 40px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; }
 .cal button.now { background: var(--surface-hi); box-shadow: inset 0 1px 0 var(--top-edge); }
 .cal button.due { box-shadow: inset 0 -3px 0 var(--warn); font-weight: 600; }
+
+/* calendar */
+.cal button { height: 50px; line-height: 1.2; padding: 0; }
+.cal small, .week small { display: block; font-size: 10px; font-variant-numeric: tabular-nums; overflow: hidden; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 4px; }
+.week button { border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; padding: 8px 0; }
+.week small { color: var(--accent); }
+
+/* lock: fingerprint first */
+.bio-view { display: none; flex-direction: column; align-items: center; gap: 16px; margin-top: 28px; }
+.bio-btn { width: 112px; height: 112px; border-radius: 50%; border: 1px solid var(--accent); background: none; color: var(--accent); display: grid; place-items: center; }
+.bio-btn:active { background: var(--surface); }
+.lock.bio-first .bio-view { display: flex; }
+.lock.bio-first .dots, .lock.bio-first #msg, .lock.bio-first .keypad { display: none; }
