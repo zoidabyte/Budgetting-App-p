@@ -57,7 +57,7 @@ export async function settings(el) {
 
     <div class="sec-head"><h2 class="label">Manage</h2></div>
     <section class="list">
-      ${link('#/wallets', 'Wallets')}${link('#/categories', 'Categories')}${link('#/recurring', 'Recurring payments')}
+      ${link('#/wallets', 'Wallets')}${link('#/categories', 'Categories')}
     </section>
 
     <div class="sec-head"><h2 class="label">Security</h2></div>
