@@ -12,11 +12,10 @@ import { edit } from './screens/edit.js';
 import { settings } from './screens/settings.js';
 import { wallets, categories, recurring } from './screens/manage.js';
 
-import { calendar } from './screens/calendar.js';
 import { syncReminders } from './due.js';
 import { refreshRate } from './rate.js';
 
-const routes = { calendar, dues: calendar, home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
+const routes = { calendar: activity, dues: activity, home, activity, stats, budgets, edit, settings, wallets, categories, recurring };
 const tabs = [['home', 'home', 'Home'], ['activity', 'list', 'Activity'], null, ['budgets', 'pie', 'Budgets'], ['stats', 'bars', 'Stats']];
 
 function renderNav(current) {
