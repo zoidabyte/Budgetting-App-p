@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check for missing files or imports
+        run: npx -y esbuild@0.24.0 www/js/app.js --bundle --format=esm --external:@capacitor* --outfile=/tmp/check.js
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -69,6 +72,22 @@ jobs:
                       intent.setAction(android.content.Intent.ACTION_MAIN);
                   }
                   call.resolve(result);
+              }
+
+              // hides the app's preview in the recent apps list while a PIN is set
+              @PluginMethod
+              public void setPrivate(PluginCall call) {
+                  final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+                  getActivity().runOnUiThread(() -> {
+                      if (android.os.Build.VERSION.SDK_INT >= 33) {
+                          getActivity().setRecentsScreenshotEnabled(!on);
+                      } else if (on) {
+                          getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                      } else {
+                          getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                      }
+                  });
+                  call.resolve();
               }
 
               @PluginMethod
