@@ -67,7 +67,7 @@ export function edit(el, id) {
       note: draft.note.trim(),
       created: existing?.created || new Date().toISOString(),
     };
-    if (draft.repeat) {
+    if (draft.repeat && !transfer) {
       const day = parseDate(tx.date).getDate();
       const rule = await save('recurring', {
         type: tx.type, amount, walletId: tx.walletId, categoryId: tx.categoryId, note: tx.note,
@@ -90,7 +90,7 @@ export function edit(el, id) {
 
   el.onclick = async e => {
     const t = e.target.closest('[data-type]'), c = e.target.closest('[data-cat]');
-    if (t) { draft.type = t.dataset.type; draft.categoryId = ''; draw(); }
+    if (t) { draft.type = t.dataset.type; draft.categoryId = ''; if (draft.type === 'transfer') draft.repeat = ''; draw(); }
     else if (c) { draft.categoryId = c.dataset.cat; draw(); }
     else if (e.target.closest('[data-back]')) goBack();
     else if (e.target.closest('[data-save]')) submit();

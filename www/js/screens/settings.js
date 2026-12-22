@@ -5,6 +5,7 @@ import { exportJson, exportCsv, pickAndImport } from '../backup.js';
 import { lockEnabled, setPin, clearPin, biometricAvailable, setBio } from '../lock.js';
 import { refreshRate } from '../rate.js';
 import { VERSION } from '../version.js';
+import { syncReminders } from '../due.js';
 
 function pinSheet(title, onDone) {
   const s = sheet(`<h3>${title}</h3>
@@ -95,6 +96,7 @@ export async function settings(el) {
     } else if (act === 'erase') {
       if (await confirmSheet('Erase every transaction, wallet and goal on this phone? Export a backup first if you might want them back.', 'Erase')) {
         await eraseAll();
+        syncReminders();
         toast('All data erased');
         redraw();
       }

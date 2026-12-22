@@ -10,7 +10,7 @@ function pending() {
   const s = state.settings.incomeSchedule;
   if (!s?.on || !s.last) return [];
   const out = [], d = toDate(s.last);
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 2000; i++) {
     d.setDate(d.getDate() + 1);
     const date = ymd(d);
     if (date > today()) break;
@@ -32,6 +32,15 @@ async function answer(date, amount) {
     await save('transactions', { type: 'income', amount, date, walletId: w.id, categoryId: c.id,
       note: 'Daily income', created: new Date().toISOString() });
   }
+  // move `last` past days that are settled, so the scan never outgrows its cap
+  const d = toDate(s.last);
+  for (let i = 0; i < 2000; i++) {
+    d.setDate(d.getDate() + 1);
+    const day = ymd(d);
+    if (day >= today() || !(s.done.includes(day) || !s.amounts[d.getDay()])) break;
+    s.last = day;
+  }
+  s.done = s.done.filter(x => x > s.last);
   await saveSettings();
 }
 
