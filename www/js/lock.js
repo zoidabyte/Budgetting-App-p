@@ -17,16 +17,22 @@ async function hashPin(pin, salt) {
 
 export const lockEnabled = () => !!state.settings.lock;
 
+function syncPrivacy() {
+  if (isNative()) plugin('PbBack').setPrivate({ on: lockEnabled() }).catch(() => {});
+}
+
 export async function setPin(pin) {
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const old = state.settings.lock;
   state.settings.lock = { salt, hash: await hashPin(pin, salt), len: pin.length, bio: old ? old.bio : false };
   await saveSettings();
+  syncPrivacy();
 }
 
 export async function clearPin() {
   state.settings.lock = null;
   await saveSettings();
+  syncPrivacy();
 }
 
 export async function checkPin(pin) {
@@ -50,6 +56,7 @@ export const skipNextLock = () => { skip = true; };
 let showing = null;
 
 export function showLock() {
+  syncPrivacy();
   if (showing) return showing;
   showing = new Promise(resolve => {
     const lock = state.settings.lock;
