@@ -23,8 +23,8 @@ export function rateCard() {
   const r = s.rate;
   const text = !r ? 'No rate yet. Connect once to load it.'
     : flipped ? `₱1 = $${(1 / r.value).toFixed(4)}` : `$1 = ₱${r.value.toFixed(2)}`;
-  return `<section class="list"><div class="row-item" data-flip><div class="grow"><div class="label">Reference rate · tap to flip</div>
-    <div class="mid">${text}</div>${r ? `<div class="r-sub">Last updated ${esc(r.date)}</div>` : ''}</div></div></section>`;
+  return `<section class="rate-card" data-flip><div class="grow"><div class="label">Exchange rate</div>
+    <div class="mid">${text}</div>${r ? `<div class="r-sub">Last updated ${esc(r.date)}</div>` : ''}</div><span class="flip">Flip</span></section>`;
 }
 
 export function rateClick(e, redraw) {
