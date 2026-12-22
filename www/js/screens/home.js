@@ -1,8 +1,29 @@
 import { state, totalBalance, balanceOf, monthTotals, budgetUsage, goalProgress, sortedTxns, category, saveSettings, hasData } from '../store.js';
-import { peso, today, monthOf, monthLabel, nextLabel, daysSince, esc } from '../util.js';
+import { peso, today, monthOf, monthLabel, nextLabel, daysSince, esc, parseDate, ymd } from '../util.js';
 import { svg, txRow, iconBubble, goClick } from '../ui.js';
 import { gauge } from '../charts.js';
 import { incomeCard, incomeClick } from './income.js';
+
+// dues and recurring payments landing in the next 5 days, plus unpaid overdue dues
+function soonHtml() {
+  const limit = parseDate(today());
+  limit.setDate(limit.getDate() + 5);
+  const end = ymd(limit);
+  const items = [
+    ...state.dues.filter(d => !d.paid && d.date <= end).map(d => ({ date: d.date, name: d.name, amount: d.amount, pay: true })),
+    ...state.recurring.filter(r => !r.paused && r.next <= end).map(r => ({
+      date: r.next, name: r.note || category(r.categoryId)?.name || 'Recurring', amount: r.amount, pay: r.type !== 'income' })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  if (!items.length) return '';
+  const when = date => {
+    const n = Math.round((parseDate(date) - parseDate(today())) / 86400000);
+    return n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`;
+  };
+  return `<div class="sec-head" style="margin-top:0"><h2 class="label">Coming up</h2><button class="link" data-go="#/activity">Calendar</button></div>
+    <section class="list" style="margin-bottom:18px">${items.map(x => `<div class="row-item" data-go="#/activity"><div class="grow"><div class="r-title">${esc(x.name)}</div>
+      <div class="r-sub ${x.date < today() ? 'neg' : ''}">${when(x.date)}, ${x.pay ? 'to pay' : 'incoming'}</div></div>
+      <div class="amt ${x.pay ? '' : 'pos'}">${peso(x.amount)}</div></div>`).join('')}</section>`;
+}
 
 export function home(el) {
   const key = monthOf(today());
@@ -30,6 +51,7 @@ export function home(el) {
       <div class="bar"><i style="width:${spentPct}%"></i></div>
       <div class="r-sub">${income ? `${spentPct}% of this month's income spent` : 'No income logged this month'}</div>
     </section>
+    ${soonHtml()}
     ${incomeCard()}
     <section class="gauges">
       ${gauge(bu.pct, 'Budget used', bu.limit ? `${peso(bu.used)} of ${peso(bu.limit)}` : 'Set limits in Budgets', true)}

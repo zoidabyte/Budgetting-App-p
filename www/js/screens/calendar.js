@@ -1,6 +1,5 @@
 import { state, save, saveSettings, remove, setIncomeSchedule } from '../store.js';
 import { peso, toCents, pesoInput, today, ymd, monthOf, monthLabel, shiftMonth, parseDate, sheet, toast, confirmSheet, esc } from '../util.js';
-import { svg, goClick } from '../ui.js';
 import { syncReminders, monthlySaving } from '../due.js';
 import { amountOn, answer, pending } from './income.js';
 
@@ -26,7 +25,8 @@ async function setAmount(date, cents, every, extra = {}) {
   await setIncomeSchedule({ ...s, ...extra, on, amounts, over, done: s.done || [] });
 }
 
-export function calendar(el) {
+// lives inside Activity; refresh redraws the whole tab so the transaction list stays current
+export function calendar(el, refresh) {
   month = month || monthOf(today());
   const s = schedule();
   const open = state.dues.filter(d => !d.paid).sort((a, b) => a.date.localeCompare(b.date));
@@ -50,7 +50,7 @@ export function calendar(el) {
     <div class="amt">${peso(d.amount)}</div></div>`;
 
   el.innerHTML = `
-    <header class="top"><button class="icon-btn" data-back aria-label="Back">${svg('back')}</button><h1>Calendar</h1><button class="link" data-new>Add due</button></header>
+    <div class="sec-head"><h2 class="label">Calendar</h2><button class="link" data-new>Add due</button></div>
     <div class="label">Usual income per day (tap to set)</div>
     <div class="week">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button data-dow="${d}">${names[d].slice(0, 3)}<small>${s.amounts[d] ? short(s.amounts[d]) : '0'}</small></button>`).join('')}</div>
     <div class="sec-head"><button class="link" data-shift="-1">Prev</button><h2 class="label">${monthLabel(month)}</h2><button class="link" data-shift="1">Next</button></div>
@@ -58,7 +58,7 @@ export function calendar(el) {
     <p class="r-sub">Green is received, grey is expected, an amber line is a due date.${need ? ` Set aside ${peso(need)} a month for dues.` : ''}</p>
     <section class="list">${list.length ? list.map(dueRow).join('') : '<div class="empty">No due dates yet.</div>'}</section>`;
 
-  const redraw = () => calendar(el);
+  const redraw = refresh;
   const done = async () => { redraw(); await syncReminders(true); };
 
   function form(d, date = today()) {
@@ -145,7 +145,6 @@ export function calendar(el) {
   }
 
   el.onclick = e => {
-    if (goClick(e)) return;
     const hit = k => e.target.closest(`[data-${k}]`);
     if (hit('shift')) { month = shiftMonth(month, Number(hit('shift').dataset.shift)); redraw(); }
     else if (hit('dow')) weekdayForm(Number(hit('dow').dataset.dow));

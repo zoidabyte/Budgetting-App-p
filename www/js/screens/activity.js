@@ -2,6 +2,7 @@ import { state, sortedTxns, category, wallet } from '../store.js';
 import { esc } from '../util.js';
 import { rateCard, rateClick } from '../rate.js';
 import { txRow, goClick } from '../ui.js';
+import { calendar } from './calendar.js';
 
 // filters survive tab switches
 const f = { q: '', wallet: '', category: '' };
@@ -23,6 +24,7 @@ function listHtml() {
 export function activity(el) {
   el.innerHTML = `
     <header class="top"><h1>Activity</h1></header>
+    <div id="calbox"></div>
     ${rateCard()}
     <input id="q" class="field" type="search" placeholder="Search notes, categories, wallets" value="${esc(f.q)}">
     <div class="filters">
@@ -32,6 +34,8 @@ export function activity(el) {
         ${state.categories.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
     </div>
     <section class="list" id="list">${listHtml()}</section>`;
+
+  calendar(el.querySelector('#calbox'), () => activity(el));
 
   // only the list gets redrawn so the keyboard stays open while typing
   el.oninput = e => {
